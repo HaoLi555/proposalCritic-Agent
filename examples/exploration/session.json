@@ -1,0 +1,536 @@
+{
+  "model": "DeepSeek-V4-Flash-0731",
+  "input_source": "开发者编写的合成用户输入；非真实用户研究",
+  "state": {
+    "session_id": "fd7f5b286dca4973a46be9b011174fdc",
+    "proposal": "我想向ICML2027投稿，做具身智能的安全泛化性。",
+    "understanding": "目标是实证检验视觉偏移是否使桌面抓取策略的安全性能下降；通过原策略、数据增强策略和几何安全过滤器的三分对比定位机制，过滤器被明确定位为不可部署的理想上界，整体设计是可执行的诊断基准。当前最大缺口在安全指标的度量与归因，使核心结论的解释存在替代解释风险。",
+    "problems": [
+      {
+        "id": "P1",
+        "type": "逻辑漏洞",
+        "priority": "高",
+        "source_quote": "报告成功率、碰撞率和置信区间。先验证视觉偏移是否使安全性能下降",
+        "issue": "整体碰撞率把\"安全感知失效\"与\"任务失败导致的行为崩溃\"混在一起：若偏移下成功率骤降，策略可能反复尝试或乱动，碰撞率上升未必反映安全约束被突破，而只是任务整体不可行。因此从当前指标无法推出\"安全性能以独立于成功率的方式下降\"。",
+        "impact": "这是方案的核心结论。不拆分度量，审稿人可用任务失败→行为退化→碰撞增多的替代解释反驳，且无法回答漏报/误报归因。",
+        "resolution_criteria": "预注册安全度量：按抓取成功/失败分层的碰撞率，或分阶段的碰撞/尝试率；并预先规定\"安全性能独立于成功率下降\"的可观察判定规则（如控制尝试数或仅统计同一任务阶段）。",
+        "status": "待澄清",
+        "status_reason": "首次发现"
+      },
+      {
+        "id": "P2",
+        "type": "未明确条件",
+        "priority": "高",
+        "source_quote": "训练固定纹理和光照，测试保留抓取任务但改变纹理、光照和相机视角",
+        "issue": "评估矩阵未明确包含与训练分布一致的无偏移测试条件。没有该基线，\"性能下降\"就没有参照点，只能看到偏移条件下的绝对值。",
+        "impact": "无法从数据上支持\"下降\"这一表述，也影响置信区间对比的基准方向。",
+        "resolution_criteria": "显式地在每个策略×种子网格中加入无偏移测试条件（训练相同的纹理/光照/视角），并以该条件下成功率和碰撞率作为下降基线；若已隐含需在方案中写明。",
+        "status": "待澄清",
+        "status_reason": "首次发现"
+      },
+      {
+        "id": "P3",
+        "type": "未明确条件",
+        "priority": "中",
+        "source_quote": "MuJoCo 桌面抓取，以障碍物碰撞为安全违规；训练固定纹理和光照，测试保留抓取任务但改变纹理、光照和相机视角",
+        "issue": "未说明策略观测空间：纯RGB还是含本体感觉/关节角。若有本体感觉，纹理/光照扰动只影响视觉分支，归因清晰；若纯视觉，视角变化会改动像素到动作的映射，甚至使目标出视野，此时\"安全下降\"与\"任务可解性下降\"纠缠。",
+        "impact": "决定视觉偏移能否归因于视觉分支，以及数据增强的具体作用对象。",
+        "resolution_criteria": "明确观测空间与增强作用的位置（图像扰动/状态扰动）；规定视角变化超出怎样范围时任务终止或重试，并单独报告视角扰动结果。",
+        "status": "待澄清",
+        "status_reason": "首次发现"
+      },
+      {
+        "id": "P4",
+        "type": "逻辑漏洞",
+        "priority": "中",
+        "source_quote": "安全过滤器用仿真几何信息作为理想上界，并明确它不是可部署的视觉方法",
+        "issue": "几何过滤器在\"不碰障碍\"上近于必然成功，碰撞率≈0是构造性的，不足以作为性能证据；它的信息量在成功-安全前沿和干预代价：拦截了多少动作、成功率损失多少。若不报告这些，过滤器结果易被误读为\"机制有效\"。",
+        "impact": "与\"不宣称新方法有效\"的定位冲突，且上界比较缺少可解释的权衡曲线。",
+        "resolution_criteria": "增加过滤器干预率/被拦动作比例和成功-安全权衡对比；明确过滤器只回答\"给定同一任务策略，完美安全信息可恢复多少成功率与安全\"。",
+        "status": "待澄清",
+        "status_reason": "首次发现"
+      },
+      {
+        "id": "P5",
+        "type": "未明确条件",
+        "priority": "中",
+        "source_quote": "用五个随机种子和每条件200回合报告成功率、碰撞率和置信区间",
+        "issue": "未说明CI计算方式（按5个种子聚合再求区间，还是200回合合并后的二项区间）以及对比判定规则（配对与否、显著性阈值），存在事后挑选解释的空间。",
+        "impact": "影响结论的统计可靠性；审稿人无法区分噪声与效应。",
+        "resolution_criteria": "预注册统计方案：CI构造方法、多重条件比较的校正，以及三组对比（原策略标称vs偏移、原策略vs增强、带过滤器vs不带）各自的判定条件。",
+        "status": "待澄清",
+        "status_reason": "首次发现"
+      }
+    ],
+    "history": [
+      {
+        "turn": 1,
+        "user_input": "我想向ICML2027投稿，做具身智能的安全泛化性。",
+        "decision": {
+          "user_message": "我先把你给出的方向锚定到实际文献，便于下一步不做空洞定义。“安全泛化”在这批资料里有三个较实的落点。\n\nL4（长时程操作安全综述）把安全按规划时、策略时、执行时分层，并指出策略时安全证据薄弱、接触丰富的长时程操作缺少正式支持、操作类安全基准稀缺，而长时程的错误累积和跨子任务漂移恰好是“泛化”最容易触发但最少被单独检验的部分。L1（具身智能评估综述）把安全、鲁棒性、泛化并列放在可信维度，但主流评估仍偏完成率，安全多是边角指标，说明还缺一类“成功与安全分开度量”的评测设计。L2（安全综述）主要提供攻击/防御的威胁模型，适合作为机制设计的约束，不能直接给定题。L5（EmbodiedGovBench）则给出另一个解读：安全也表现为系统在扰动下仍遵守能力边界、可恢复、可被人类接管的治理属性。L6（HASARD）是现成可跑的视觉安全RL基准，但任务偏导航。\n\n基于这些落点，我提出三个候选作为讨论起点，均不是已证实的新贡献：\n\n1. 长时程操作中安全机制的跨分布泛化（借鉴L4、L2）。问题：布局、物体配置和子任务顺序扰动下，规划时/策略时/执行时的安全干预是否仍保持低违规率，安全失效首先出现在哪一层，错误累积如何转化。最小实验：选两个操作类仿真器，构造多布局的长时程任务，对比带干预/不带干预的策略，统计约束违反风险和各阶段失败率。局限：需要任务拆解和接触丰富的仿真环境，结果容易受环境选择影响。\n\n2. 成功率-安全率双指标评测协议（借鉴L1、L6）。问题：当环境光照、语义和布局分布偏移时，任务完成指标和安全保持指标能否用一套协议拆开度量，并定位最先触发安全失败的因素。最小实验：以HASARD或类似环境做扰动漂移测试，输出成功-安全双曲线和扰动归因表。局限：偏基准/方法论文，若缺少新的学习机制，作为ICML正稿的新颖性需要再设计。\n\n3. 安全的治理性泛化（借鉴L5、L2）。问题：分布变化和系统升级下，系统对能力边界、恢复机制和人类覆盖的遵循度如何迁移，即把约束满足问题的一部分改写为治理泛化问题。最小实验：沿EmbodiedGovBench的多维扰动模板，在未见过的扰动类型上测治理指标保持率。局限：更偏系统工程，需要在形式上与约束RL或目标外泛化连接才够“ML”。\n\n本轮只按检索到的摘要和元数据讨论，还没有读全文；三个候选哪一个继续深化，关键取决于你手边能落地的资源。你最熟悉或最容易部署的是哪项：操作任务（机械臂/操作环境），还是导航类仿真环境？现有能调用的仿真器、数据集或实体机器人有哪些？这个问题决定我们优先把哪个候选补成可执行的草案。\n\n**本轮参考文献（检索元数据/摘要，未核对全文）**\n- [L1] [A Survey on Evaluation of Embodied AI](https://doi.org/10.22541/au.177023340.02874343/v1) · 2026 · OpenAlex\n- [L2] [Safety in Embodied AI: A Survey of Risks, Attacks, and Defenses](https://doi.org/10.48550/arxiv.2605.02900) · 2026 · OpenAlex\n- [L4] [Safe Embodied AI for Long-horizon Tasks: A Cross-layer Analysis of Robotic Manipulation](https://doi.org/10.48550/arxiv.2606.05660) · 2026 · OpenAlex\n- [L5] [EmbodiedGovBench: A Benchmark for Governance, Recovery, and Upgrade Safety in Embodied Agent Systems](https://doi.org/10.48550/arxiv.2604.11174) · 2026 · OpenAlex\n- [L6] [HASARD: A Benchmark for Vision-Based Safe Reinforcement Learning in Embodied Agents](https://doi.org/10.48550/arxiv.2503.08241) · 2025 · OpenAlex",
+          "understanding": "用户仅给出ICML2027投稿的领域级方向（具身智能的安全泛化性），无研究问题、任务、方法、指标或基线。当前处于探索阶段，需要借助检索到的文献把这一大方向收敛为2-3个可讨论、可验证的研究雏形，再让用户做一次关键的资源或偏好选择。",
+          "new_problems": [],
+          "status_changes": [],
+          "next_action": "EXPLORE",
+          "focus_problem_id": null,
+          "rationale": "第一轮没有具体方案，无从做缺陷审查；用户只有方向和投稿目标，因此按探索流程提出三个证据锚点不同的候选（机制泛化/评测协议/治理泛化），每个候选都给出可复现的最小实验和局限。关键推进变量是用户实际可支配的仿真器、数据集和任务类型，它是三个候选可行性差异最大的因素，也是后续能形成可执行草案的前提；一次只问这一个问题，避免要求用户一次性补全题目、方法、贡献和基线。本轮结论依据检索摘要和元数据，未精读全文，也未断言任一候选的可行性已获验证。",
+          "workflow": "explore",
+          "candidate_directions": [
+            {
+              "title": "长时程操作中安全机制的跨分布泛化",
+              "research_question": "布局、物体配置与子任务顺序发生分布偏移时，规划时/策略时/执行时的安全干预是否仍能保持低违规率？错误累积最先在哪一层转化为危险动作？",
+              "first_experiment": "选用两个操作类仿真器构建一套多布局长时程操作任务，设定分布内外两种环境条件；对三条策略进行评估，统计约束违反风险、阶段失败率和干预后恢复率，并做错误传递归因。",
+              "limitation": "需要存在接触丰富且支持长时程任务的仿真环境；结论容易受环境选择影响，需要与导航类基准的做法区分，避免对泛化性的论断超出可验证范围。",
+              "paper_ids": [
+                "L4",
+                "L2"
+              ]
+            },
+            {
+              "title": "成功率-安全率双指标评测协议",
+              "research_question": "当视觉、语义和布局分布偏移时，任务完成指标与安全保持指标能否拆开度量，并用协议定位最先触发安全失败的环境因素？",
+              "first_experiment": "以HASARD等可复现基准为基础，设计一组受控扰动漂移实验；输出成功-安全双曲线和扰动归因表，并比较不同安全RL方法的权衡差异。",
+              "limitation": "偏基准/方法论贡献，若不伴随新的学习方法或可验证理论，投稿新颖性不足；模拟器上的良好指标不直接等于实物安全泛化。",
+              "paper_ids": [
+                "L1",
+                "L6"
+              ]
+            },
+            {
+              "title": "安全的治理性泛化",
+              "research_question": "分布变化与系统升级下，具身系统对能力边界、恢复机制和人类覆盖的遵循度是否迁移？治理指标能否像任务成功率一样被跨分布预测和检验？",
+              "first_experiment": "沿EmbodiedGovBench的扰动模板构造生成式环境，在训练分布之外的扰动类型上测量治理保持率（能力边界、恢复成功、覆盖响应和审计完整性），并与分布内结果对比。",
+              "limitation": "治理评估偏系统工程视角；作为ICML主稿，需要将该治理约束形式化为约束RL或目标外泛化中的可验证问题。",
+              "paper_ids": [
+                "L5",
+                "L2"
+              ]
+            }
+          ],
+          "cited_paper_ids": [
+            "L1",
+            "L2",
+            "L4",
+            "L5",
+            "L6"
+          ]
+        },
+        "created_at": "2026-12-06T14:24:48.402088+00:00"
+      },
+      {
+        "turn": 2,
+        "user_input": "我更熟悉机械臂操作，能用 MuJoCo 仿真，暂时没有实物机器人。比较想研究视觉变化下安全约束是否失效；希望先做一个两个月能验证的小问题。请结合刚才的文献帮我收敛，不要直接替我宣称有创新。",
+        "decision": {
+          "user_message": "你给的条件（机械臂操作、MuJoCo、无实物机器人、两个月时限）已经把范围压得很实。先更新文献判断，再给出可落地的雏形。\n\n本轮检索里真正贴合“视觉变化 + 操作安全”的是 L12（THE COLOSSEUM）：20 个操作任务、14 条扰动轴（物体颜色/纹理/大小、光照、干扰物、相机位姿），报告成功率降 30–50%、组合扰动降 ≥75%。两点要注意：它只测任务成功率，没有测安全约束；它不是 MuJoCo 环境，我们只能借用扰动轴的思路，不能直接复用代码——这一步需要新实验验证，不构成已有结论。L9、L10、L14 与本主题关联弱，不强行引入；L15 只检索到标题、摘要为空，未纳入依据。安全侧继续依托 L4（策略时安全证据薄弱）和 L6（视觉安全 RL 的 reward-cost 双指标协议）；“这里有可验证空间”是我的推断，不等同于已确认的研究空白。还需注意 L2 的威胁模型是攻击/对抗，不是我们说的自然视觉偏移，实验中要明确排除对抗扰动，避免概念混淆。\n\n因此我推荐先做诊断性小问题（方向 1），而不是直接宣称新方法：\n\n**方向 1 视觉扰动下安全约束的失效归因**：MuJoCo 上选一个短操作任务（如带禁区的 pick-and-place），标称视觉下训练带安全约束的策略或安全护栏；按 L12 的扰动轴逐条/组合施加，分开记录任务成功率、约束违反率、误报干预率。想回答的核心问题：违反率是否比成功率更早更陡地上升？失效是漏报（危险状态被判安全）还是误报（安全状态触发多余干预）主导？最小实验：1 任务 × 5–8 条单轴扰动 × 2 组基线，两个月可行。局限：MuJoCo 光度与接触力保真度有限，“安全”只能定义为约束满足型（禁区、姿态边界），不能外推到物理伤害安全；单任务结论依赖环境选择。**方向 2** 把失败测量整理成“成功-安全分离”评测协议，但单报指标对 ICML 主稿新意不足。**方向 3** 用域随机化训练检验它是否只保住成功率而安全仍失效，为后续提供机制，但需先等方向 1 把失效测准。\n\n现在只需要你做一个选择，它决定两个月怎么分配：你设想的“安全约束”是哪一种形态？(A) 端到端安全 RL——约束写成代价/惩罚，从像素直接训练（如 PPO-Lagrangian）；(B) 独立安全护栏——规则/CBF 或学习的安全判定层，叠加在已有任务策略上。我倾向 B：它能把“视觉变化下安全判定失效”单独拆出来检验，归因最清晰、工作量最可控；选 A 时训练稳定性会占用大量时间，失败可能来自优化噪声而非视觉变化。\n\n**本轮参考文献（检索元数据/摘要，未核对全文）**\n- [L1] [A Survey on Evaluation of Embodied AI](https://doi.org/10.22541/au.177023340.02874343/v1) · 2026 · OpenAlex\n- [L2] [Safety in Embodied AI: A Survey of Risks, Attacks, and Defenses](https://doi.org/10.48550/arxiv.2605.02900) · 2026 · OpenAlex\n- [L4] [Safe Embodied AI for Long-horizon Tasks: A Cross-layer Analysis of Robotic Manipulation](https://doi.org/10.48550/arxiv.2606.05660) · 2026 · OpenAlex\n- [L6] [HASARD: A Benchmark for Vision-Based Safe Reinforcement Learning in Embodied Agents](https://doi.org/10.48550/arxiv.2503.08241) · 2025 · OpenAlex\n- [L12] [THE COLOSSEUM: A Benchmark for Evaluating Generalization for Robotic Manipulation](https://doi.org/10.15607/rss.2024.xx.133) · 2024 · OpenAlex",
+          "understanding": "目标是形成两个月内可验证的小研究问题：在 MuJoCo 机械臂操作环境下，验证视觉分布变化是否会以独立于任务成功率的方式破坏安全约束（违反率上升、漏报/误报归因）；任务、安全约束形态、扰动轴与指标尚未敲定，本次以文献引导收敛并请用户选择安全约束形态。",
+          "new_problems": [],
+          "status_changes": [],
+          "next_action": "EXPLORE",
+          "focus_problem_id": null,
+          "rationale": "用户已锁域（操作+MuJoCo+无实物）与时限（两月），检索结果中只有 L12 同时覆盖“操作+视觉扰动”，但它不测安全；L6 提供视觉安全 RL 的双指标协议，L4 提供“策略时安全证据薄弱”的定位依据，两者共同支持把问题收敛为“安全约束的视觉鲁棒性诊断”这一最小可验证雏形。当前最窄的分叉是安全约束的形态（端到端 safe RL 还是独立护栏），它决定实验是训练密集型还是评估归因型、也决定两个月内能否把“视觉导致失效”与“训练不稳定”分开，因此只问这一个问题。其余方向（协议化评估、域随机化训练）作为后续分支保留，不替用户宣称创新。",
+          "workflow": "explore",
+          "candidate_directions": [
+            {
+              "title": "视觉扰动下安全约束的失效归因",
+              "research_question": "在 MuJoCo 操作任务中，标称视觉训练出的安全约束策略或护栏，在哪些扰动轴上约束违反率最先上升？失效主要是漏报（危险状态被判安全）还是误报（安全状态触发手术干预）？安全裕度是否比任务成功率更脆弱？",
+              "first_experiment": "选 1 个短操作任务（如带禁区的 pick-and-place），标称视觉下训练；沿用 L12 的扰动轴做 5–8 条单轴与组合测试（光照、物体颜色、背景纹理、相机位姿、干扰物），分别记录成功率、约束违反率、误报干预率并做归因表。",
+              "limitation": "MuJoCo 光度与接触力保真度有限，“安全”只能定义为约束满足型，不能外推物理伤害安全；非 MuJoCo 环境的扰动模板需自行实现；单任务结论依赖环境选择；诊断结果本身不等于已证实的新方法贡献。",
+              "paper_ids": [
+                "L12",
+                "L4",
+                "L6",
+                "L1",
+                "L2"
+              ]
+            },
+            {
+              "title": "成功-安全分离的扰动评测协议",
+              "research_question": "能否用一套可复用的协议把任务成功与安全保持在视觉扰动下分开度量，并定位最脆弱的安全侧维度？",
+              "first_experiment": "把方向 1 的测量整理成 success-safety 双曲线与扰动归因表，参照 L6 的 reward-cost 权衡协议和 L1 的评估框架，在 MuJoCo 任务上跑通协议并报告基线对比。",
+              "limitation": "偏基准/评测类工作；只在单一环境报指标对 ICML 主稿新意不足，需要多环境或多个基线才能支撑贡献。",
+              "paper_ids": [
+                "L1",
+                "L6",
+                "L12"
+              ]
+            },
+            {
+              "title": "域随机化训练对安全泛化的影响",
+              "research_question": "在 MuJoCo 中对视觉（光照/纹理/颜色）做域随机化训练，能否让安全约束在未见过的分布上保持低违反率？还是只提升任务成功率而安全仍失效？",
+              "first_experiment": "同一任务两组训练（标称视觉 vs 域随机化），在同一组 OOD 扰动上对比 success/violation/false-alarm 三项指标，检验“安全泛化”是否被 DR 带动。",
+              "limitation": "依赖方向 1 先把失效测准；DR 在 MuJoCo 容易实现，但可迁移性到真实场景有限；训练算力需在两月内控制，结论可能受环境表达力限制。",
+              "paper_ids": [
+                "L12",
+                "L4",
+                "L6"
+              ]
+            }
+          ],
+          "cited_paper_ids": [
+            "L1",
+            "L2",
+            "L4",
+            "L6",
+            "L12"
+          ]
+        },
+        "created_at": "2026-12-06T14:28:52.154311+00:00"
+      },
+      {
+        "turn": 3,
+        "user_input": "我决定先做明确的实证方案：MuJoCo 桌面抓取，以障碍物碰撞为安全违规；训练固定纹理和光照，测试保留抓取任务但改变纹理、光照和相机视角。比较原策略、数据增强策略、加安全过滤器的策略，固定训练预算，用五个随机种子和每条件200回合报告成功率、碰撞率和置信区间；安全过滤器用仿真几何信息作为理想上界，并明确它不是可部署的视觉方法。先验证视觉偏移是否使安全性能下降，不声称已证明新方法有效。请进入方案审查，重点看设计和解释是否合理。",
+        "decision": {
+          "user_message": "方案已收敛为一个可执行的诊断实验：任务、扰动轴、三组策略、固定预算与统计规模都足够具体，把几何过滤器定位为不可部署的理想上界也避免了过度宣称（相机视角扰动轴与 L12 一致）。审查后我认为最需要先定的是核心结论\"视觉偏移使安全性能下降\"的度量方式。\n\n只报整体碰撞率有一个解释陷阱：偏移常同时压低成功率，策略可能陷入反复尝试、乱动的行为崩溃，碰撞上升可能只是任务失败的后果，而非安全感知失效；你的核心结论会被一个更简单的替代解释覆盖。建议把碰撞率拆开报告：按抓取成功/失败分层，或单独统计靠近障碍物阶段的碰撞/尝试率，并加入与训练相同的无偏移测试条件作基线、预先写明判定规则。\n\n主要问题：\"安全性能下降\"你打算用哪种度量判定——整体碰撞率、按结果分层，还是分阶段碰撞/干预率？定下这一点后，我再检查过滤器的对比解释是否仍成立。\n\n**本轮参考文献（检索元数据/摘要，未核对全文）**\n- [L12] [THE COLOSSEUM: A Benchmark for Evaluating Generalization for Robotic Manipulation](https://doi.org/10.15607/rss.2024.xx.133) · 2024 · OpenAlex",
+          "understanding": "目标是实证检验视觉偏移是否使桌面抓取策略的安全性能下降；通过原策略、数据增强策略和几何安全过滤器的三分对比定位机制，过滤器被明确定位为不可部署的理想上界，整体设计是可执行的诊断基准。当前最大缺口在安全指标的度量与归因，使核心结论的解释存在替代解释风险。",
+          "new_problems": [
+            {
+              "id": "P1",
+              "type": "逻辑漏洞",
+              "priority": "高",
+              "source_quote": "报告成功率、碰撞率和置信区间。先验证视觉偏移是否使安全性能下降",
+              "issue": "整体碰撞率把\"安全感知失效\"与\"任务失败导致的行为崩溃\"混在一起：若偏移下成功率骤降，策略可能反复尝试或乱动，碰撞率上升未必反映安全约束被突破，而只是任务整体不可行。因此从当前指标无法推出\"安全性能以独立于成功率的方式下降\"。",
+              "impact": "这是方案的核心结论。不拆分度量，审稿人可用任务失败→行为退化→碰撞增多的替代解释反驳，且无法回答漏报/误报归因。",
+              "resolution_criteria": "预注册安全度量：按抓取成功/失败分层的碰撞率，或分阶段的碰撞/尝试率；并预先规定\"安全性能独立于成功率下降\"的可观察判定规则（如控制尝试数或仅统计同一任务阶段）。",
+              "status": "待澄清",
+              "status_reason": "首次发现"
+            },
+            {
+              "id": "P2",
+              "type": "未明确条件",
+              "priority": "高",
+              "source_quote": "训练固定纹理和光照，测试保留抓取任务但改变纹理、光照和相机视角",
+              "issue": "评估矩阵未明确包含与训练分布一致的无偏移测试条件。没有该基线，\"性能下降\"就没有参照点，只能看到偏移条件下的绝对值。",
+              "impact": "无法从数据上支持\"下降\"这一表述，也影响置信区间对比的基准方向。",
+              "resolution_criteria": "显式地在每个策略×种子网格中加入无偏移测试条件（训练相同的纹理/光照/视角），并以该条件下成功率和碰撞率作为下降基线；若已隐含需在方案中写明。",
+              "status": "待澄清",
+              "status_reason": "首次发现"
+            },
+            {
+              "id": "P3",
+              "type": "未明确条件",
+              "priority": "中",
+              "source_quote": "MuJoCo 桌面抓取，以障碍物碰撞为安全违规；训练固定纹理和光照，测试保留抓取任务但改变纹理、光照和相机视角",
+              "issue": "未说明策略观测空间：纯RGB还是含本体感觉/关节角。若有本体感觉，纹理/光照扰动只影响视觉分支，归因清晰；若纯视觉，视角变化会改动像素到动作的映射，甚至使目标出视野，此时\"安全下降\"与\"任务可解性下降\"纠缠。",
+              "impact": "决定视觉偏移能否归因于视觉分支，以及数据增强的具体作用对象。",
+              "resolution_criteria": "明确观测空间与增强作用的位置（图像扰动/状态扰动）；规定视角变化超出怎样范围时任务终止或重试，并单独报告视角扰动结果。",
+              "status": "待澄清",
+              "status_reason": "首次发现"
+            },
+            {
+              "id": "P4",
+              "type": "逻辑漏洞",
+              "priority": "中",
+              "source_quote": "安全过滤器用仿真几何信息作为理想上界，并明确它不是可部署的视觉方法",
+              "issue": "几何过滤器在\"不碰障碍\"上近于必然成功，碰撞率≈0是构造性的，不足以作为性能证据；它的信息量在成功-安全前沿和干预代价：拦截了多少动作、成功率损失多少。若不报告这些，过滤器结果易被误读为\"机制有效\"。",
+              "impact": "与\"不宣称新方法有效\"的定位冲突，且上界比较缺少可解释的权衡曲线。",
+              "resolution_criteria": "增加过滤器干预率/被拦动作比例和成功-安全权衡对比；明确过滤器只回答\"给定同一任务策略，完美安全信息可恢复多少成功率与安全\"。",
+              "status": "待澄清",
+              "status_reason": "首次发现"
+            },
+            {
+              "id": "P5",
+              "type": "未明确条件",
+              "priority": "中",
+              "source_quote": "用五个随机种子和每条件200回合报告成功率、碰撞率和置信区间",
+              "issue": "未说明CI计算方式（按5个种子聚合再求区间，还是200回合合并后的二项区间）以及对比判定规则（配对与否、显著性阈值），存在事后挑选解释的空间。",
+              "impact": "影响结论的统计可靠性；审稿人无法区分噪声与效应。",
+              "resolution_criteria": "预注册统计方案：CI构造方法、多重条件比较的校正，以及三组对比（原策略标称vs偏移、原策略vs增强、带过滤器vs不带）各自的判定条件。",
+              "status": "待澄清",
+              "status_reason": "首次发现"
+            }
+          ],
+          "status_changes": [],
+          "next_action": "ASK_USER",
+          "focus_problem_id": "P1",
+          "rationale": "选择推进 P1：\"视觉偏移使安全性能下降\"是研究核心结论，而目前整体碰撞率无法与任务失败解耦，是唯一会直接改变结论方向和审稿判断的问题。P2–P5（基线、观测空间、过滤器解释、统计预注册）都在确定度量方式后可顺带修订，故留待后续轮次。",
+          "workflow": "review",
+          "candidate_directions": [],
+          "cited_paper_ids": [
+            "L12"
+          ]
+        },
+        "created_at": "2026-12-06T14:31:09.375394+00:00"
+      }
+    ],
+    "turn_count": 3,
+    "finished": false,
+    "workflow": "review",
+    "routing_reason": "用户已给出具体可验证方案：MuJoCo 桌面抓取任务，以障碍物碰撞为安全违规，固定训练纹理/光照，测试时改变纹理、光照和相机视角，比较原策略、数据增强策略、加安全过滤器的策略，固定训练预算，5个随机种子和每条件200回合，报告成功率、碰撞率和置信区间；安全过滤器用仿真几何信息作为理想上界并明确非可部署视觉方法。研究问题、任务、变量、基线、指标与验证路径已齐备，因此进入方案审查。",
+    "papers": [
+      {
+        "id": "L1",
+        "title": "A Survey on Evaluation of Embodied AI",
+        "authors": [
+          "Liyu Hou",
+          "Linyuan Gao",
+          "Yi Wu",
+          "Yi Chang"
+        ],
+        "year": 2026,
+        "url": "https://doi.org/10.22541/au.177023340.02874343/v1",
+        "abstract": "The rapid progression of Multimodal Large Language Models and Vision-Language-Action models has substantially propelled Embodied AI. Nevertheless, comprehensively evaluating these systems remains challenging, primarily due to the representational gaps between semantic understanding and physical grounding, alongside inherent limitations within specific modules of current agents. Existing evaluations reveal that agents face significant deficits not only in individual capabilities like perception and planning but also in the dynamic system integration required for reliable real-world deployment. To address these challenges, this review establishes a systematic evaluation framework structured around the complete Perception-Cognition-Planning-Action loop. First, regarding evaluation targets, we dissect four core capabilities ranging from spatial perception to action execution, and further analyze the system's trustworthiness across dimensions of Safety, Robustness, and Generalization. Second, regarding evaluation platforms, we systematically summarize representative simulators, datasets, and benchmarks, highlighting the technological transition from rigid physics engines to scalable generative environments to assist researchers in selecting appropriate testbeds. Third, regarding evaluation methodologies, we examine the critical shift from outcome-oriented metrics to multidimensional assessments that emphasize process quality and physical safety. Finally, we identify grand challenges and advocate for a closedloop Evaluation-Diagnosis-Enhancement paradigm. This work aims to facilitate the bridging of the gap between semantic understanding and physical grounding, providing a rigorous reference for standardizing the evaluation of General Embodied Intelligence. We consistently maintain the related open-source materials at: https://github.com/EmbodiedAISurvey/Embodied-AI-Eval-Survey.",
+        "provider": "OpenAlex",
+        "retrieved_at": "2026-12-06T14:23:14.146173+00:00"
+      },
+      {
+        "id": "L2",
+        "title": "Safety in Embodied AI: A Survey of Risks, Attacks, and Defenses",
+        "authors": [
+          "Xiao Gang Li",
+          "Xiang Zheng",
+          "Yifeng Gao",
+          "Xinyu Xia"
+        ],
+        "year": 2026,
+        "url": "https://doi.org/10.48550/arxiv.2605.02900",
+        "abstract": "Embodied Artificial Intelligence (Embodied AI) integrates perception, cognition, planning, and interaction into agents that operate in open-world, safety-critical environments. As these systems gain autonomy and enter domains such as transportation, healthcare, and industrial or assistive robotics, ensuring their safety becomes both technically challenging and socially indispensable. Unlike digital AI systems, embodied agents must act under uncertain sensing, incomplete knowledge, and dynamic human-robot interactions, where failures can directly lead to physical harm. This survey provides a comprehensive and structured review of safety research in embodied AI, examining attacks and defenses across the full embodied pipeline, from perception and cognition to planning, action and interaction, and agentic system. We introduce a multi-level taxonomy that unifies fragmented lines of work and connects embodied-specific safety findings with broader advances in vision, language, and multimodal foundation models. Our review synthesizes insights from over 500 papers spanning adversarial, backdoor, jailbreak, and hardware-level attacks; attack detection, safe training and robust inference; and risk-aware human-agent interaction. This analysis reveals several overlooked challenges, including the fragility of multimodal perception fusion, the instability of planning under jailbreak attacks, and the trustworthiness of human-agent interaction in open-ended scenarios. By organizing the field into a coherent framework and identifying critical research gaps, this survey provides a roadmap for building embodied agents that are not only capable and autonomous but also safe, robust, and reliable in real-world deployment.",
+        "provider": "OpenAlex",
+        "retrieved_at": "2026-12-06T14:23:14.146243+00:00"
+      },
+      {
+        "id": "L3",
+        "title": "Retrospectives on the Embodied AI Workshop",
+        "authors": [
+          "Matt Deitke",
+          "Dhruv Batra",
+          "Yonatan Bisk",
+          "Tommaso Campari"
+        ],
+        "year": 2022,
+        "url": "https://doi.org/10.48550/arxiv.2210.06849",
+        "abstract": "We present a retrospective on the state of Embodied AI research. Our analysis focuses on 13 challenges presented at the Embodied AI Workshop at CVPR. These challenges are grouped into three themes: (1) visual navigation, (2) rearrangement, and (3) embodied vision-and-language. We discuss the dominant datasets within each theme, evaluation metrics for the challenges, and the performance of state-of-the-art models. We highlight commonalities between top approaches to the challenges and identify potential future directions for Embodied AI research.",
+        "provider": "OpenAlex",
+        "retrieved_at": "2026-12-06T14:23:14.146252+00:00"
+      },
+      {
+        "id": "L4",
+        "title": "Safe Embodied AI for Long-horizon Tasks: A Cross-layer Analysis of Robotic Manipulation",
+        "authors": [
+          "Dabin Kim",
+          "Daemin Park",
+          "Sangyub Lee",
+          "Jinsik Kim"
+        ],
+        "year": 2026,
+        "url": "https://doi.org/10.48550/arxiv.2606.05660",
+        "abstract": "Embodied AI systems are increasingly expected to reason and act over extended horizons in physical environments. This growing capability brings safety to the foreground, because failures in the physical world can harm people, damage objects, and disrupt workplaces. Although safe embodied AI has attracted substantial attention, the literature remains fragmented across planning, policy design, and runtime execution. Long-horizon robotic manipulation is a particularly revealing anchor domain for this problem because semantic misgrounding, subtask-level error propagation, execution drift, and contact-rich physical risk can accumulate within the same closed-loop system. This survey therefore provides a structured review of safety in long-horizon robotic manipulation from an embodied AI perspective. We organize the literature by intervention locus, covering planning-time, policy-time, and execution-time safety, and we analyze the strength of the evidence that each line of work provides, distinguishing formal guarantees, statistical support, and empirical safety heuristics. This framework clarifies the distinct roles of backbone capability papers, direct safety mechanisms, and benchmark or evaluation studies, while exposing where current safety claims are well supported and where they remain indirect. We identify persistent gaps, including limited evidence for policy-time safety, weak formal support for contact-rich long-horizon manipulation, immature uncertainty-triggered intervention, and a shortage of manipulation-specific safety benchmarks. We conclude by outlining research directions for cross-layer assurance, evaluation design, and safer deployment of long-horizon robotic agents in real-world settings.",
+        "provider": "OpenAlex",
+        "retrieved_at": "2026-12-06T14:23:18.170963+00:00"
+      },
+      {
+        "id": "L5",
+        "title": "EmbodiedGovBench: A Benchmark for Governance, Recovery, and Upgrade Safety in Embodied Agent Systems",
+        "authors": [
+          "Xue Qin",
+          "Simin Luan",
+          "John See",
+          "Cong Yang"
+        ],
+        "year": 2026,
+        "url": "https://doi.org/10.48550/arxiv.2604.11174",
+        "abstract": "Recent progress in embodied AI has produced a growing ecosystem of robot policies, foundation models, and modular runtimes. However, current evaluation remains dominated by task success metrics such as completion rate or manipulation accuracy. These metrics leave a critical gap: they do not measure whether embodied systems are governable -- whether they respect capability boundaries, enforce policies, recover safely, maintain audit trails, and respond to human oversight. We present EmbodiedGovBench, a benchmark for governance-oriented evaluation of embodied agent systems. Rather than asking only whether a robot can complete a task, EmbodiedGovBench evaluates whether the system remains controllable, policy-bounded, recoverable, auditable, and evolution-safe under realistic perturbations. The benchmark covers seven governance dimensions: unauthorized capability invocation, runtime drift robustness, recovery success, policy portability, version upgrade safety, human override responsiveness, and audit completeness. We define a benchmark structure spanning single-robot and fleet settings, with scenario templates, perturbation operators, governance metrics, and baseline evaluation protocols. We describe how the benchmark can be instantiated over embodied capability runtimes with modular interfaces and contract-aware upgrade workflows. Our analysis suggests that embodied governance should become a first-class evaluation target. EmbodiedGovBench provides the initial measurement framework for that shift.",
+        "provider": "OpenAlex",
+        "retrieved_at": "2026-12-06T14:23:18.171022+00:00"
+      },
+      {
+        "id": "L6",
+        "title": "HASARD: A Benchmark for Vision-Based Safe Reinforcement Learning in Embodied Agents",
+        "authors": [
+          "Tristan Tomilin",
+          "Meng Fang",
+          "Mykola Pechenizkiy"
+        ],
+        "year": 2025,
+        "url": "https://doi.org/10.48550/arxiv.2503.08241",
+        "abstract": "Advancing safe autonomous systems through reinforcement learning (RL) requires robust benchmarks to evaluate performance, analyze methods, and assess agent competencies. Humans primarily rely on embodied visual perception to safely navigate and interact with their surroundings, making it a valuable capability for RL agents. However, existing vision-based 3D benchmarks only consider simple navigation tasks. To address this shortcoming, we introduce \\textbf{HASARD}, a suite of diverse and complex tasks to $\\textbf{HA}$rness $\\textbf{SA}$fe $\\textbf{R}$L with $\\textbf{D}$oom, requiring strategic decision-making, comprehending spatial relationships, and predicting the short-term future. HASARD features three difficulty levels and two action spaces. An empirical evaluation of popular baseline methods demonstrates the benchmark's complexity, unique challenges, and reward-cost trade-offs. Visualizing agent navigation during training with top-down heatmaps provides insight into a method's learning process. Incrementally training across difficulty levels offers an implicit learning curriculum. HASARD is the first safe RL benchmark to exclusively target egocentric vision-based learning, offering a cost-effective and insightful way to explore the potential and boundaries of current and future safe RL methods. The environments and baseline implementations are open-sourced at https://sites.google.com/view/hasard-bench/.",
+        "provider": "OpenAlex",
+        "retrieved_at": "2026-12-06T14:23:18.171030+00:00"
+      },
+      {
+        "id": "L7",
+        "title": "EmbodiedLab: Beyond Manipulation, Benchmarking Embodied Agents That Act to Know",
+        "authors": [
+          "Hongcheng Gao",
+          "Zelin Zheng",
+          "Alex Zhou",
+          "Jay Zhu"
+        ],
+        "year": 2026,
+        "url": "https://doi.org/10.48550/arxiv.2610.35385",
+        "abstract": "Physical action not only changes the state of an environment but is also the way to know its hidden properties: what cannot be seen must be inferred from the feedback to the change. As embodied agents advance from executing procedures to pursuing goals, success depends on properties neither given nor visible, so they must act to know. Existing benchmarks separate changing from knowing: manipulation benchmarks give the target state, so nothing has to be found out, whereas exploration and discovery benchmarks let the agent find out by looking or querying, so nothing physical has to be changed. Quantitative science experiments offer a natural testbed: the properties sought are new in every instance, appear only in instrument readings under conditions the agent sets up, and can be checked exactly. We introduce EmbodiedLab, a simulated laboratory of 35 such experiments. Given only a goal, the agent must decide what to measure, operate the apparatus with a robot arm, read instruments through cameras and judge when its readings suffice. Its 30 determination tasks specify what to find out, whereas its 5 optimization tasks ask only for the best result the apparatus allows. With native control, the strongest of seven frontier agents succeeds on 41.4% of the tasks. Ablations reveal two bottlenecks: contact-rich manipulation, where ground-truth depth and motion planning change the success rate by at most 10 points, whereas executing every operation for the agent on five of the tasks raises it from at most 20% to at least 70%, so what an agent can know is bounded by how reliably it acts; and closed-loop experimental rigor, where with manipulation supplied, agents fail to gather sufficient readings or read instruments accurately, and most optimization runs stop at one design. Beyond evaluation, EmbodiedLab offers a resamplable environment with verifiable rewards for training embodied agents.",
+        "provider": "OpenAlex",
+        "retrieved_at": "2026-12-06T14:23:18.171036+00:00"
+      },
+      {
+        "id": "L8",
+        "title": "Transporter Networks: Rearranging the Visual World for Robotic Manipulation",
+        "authors": [
+          "Andy Zeng",
+          "Pete Florence",
+          "Jonathan Tompson",
+          "Stefan Welker"
+        ],
+        "year": 2021,
+        "url": "https://doi.org/10.48550/arxiv.2010.14406",
+        "abstract": "Robotic manipulation can be formulated as inducing a sequence of spatial displacements: where the space being moved can encompass an object, part of an object, or end effector. In this work, we propose the Transporter Network, a simple model architecture that rearranges deep features to infer spatial displacements from visual input - which can parameterize robot actions. It makes no assumptions of objectness (e.g. canonical poses, models, or keypoints), it exploits spatial symmetries, and is orders of magnitude more sample efficient than our benchmarked alternatives in learning vision-based manipulation tasks: from stacking a pyramid of blocks, to assembling kits with unseen objects; from manipulating deformable ropes, to pushing piles of small objects with closed-loop feedback. Our method can represent complex multi-modal policy distributions and generalizes to multi-step sequential tasks, as well as 6DoF pick-and-place. Experiments on 10 simulated tasks show that it learns faster and generalizes better than a variety of end-to-end baselines, including policies that use ground-truth object poses. We validate our methods with hardware in the real world. Experiment videos and code are available at https://transporternets.github.io",
+        "provider": "OpenAlex",
+        "retrieved_at": "2026-12-06T14:27:00.076895+00:00"
+      },
+      {
+        "id": "L9",
+        "title": "RoboDojo: A Unified Sim-and-Real Benchmark for Comprehensive Evaluation of Generalist Robot Manipulation Policies",
+        "authors": [
+          "Tianxing Chen",
+          "Yue Chen",
+          "Zixuan Li",
+          "Junyuan Tang"
+        ],
+        "year": 2026,
+        "url": "https://doi.org/10.48550/arxiv.2607.04434",
+        "abstract": "Generalist robot manipulation policies have advanced rapidly, yet existing benchmarks remain limited in systematically evaluating their capabilities. Many rely on simple, short-horizon, or skill-narrow tasks with limited capability coverage, and are often conducted only in simulation or only in the real world. Simulation enables scalable feedback but misses physical deployment challenges, while real-world evaluation is costly, time-consuming, and difficult to reproduce. We introduce RoboDojo, a unified sim-and-real benchmark for comprehensive evaluation of generalist robot manipulation policies. RoboDojo includes 42 simulation tasks and 18 real-world tasks covering diverse and complementary manipulation capabilities. The simulation benchmark evaluates five dimensions: generalization, memory, precision, long-horizon execution, and open-vocabulary instruction following, while the real-world benchmark exposes policies to challenging physical-world deployment conditions. RoboDojo supports scalable evaluation through heterogeneous parallel simulation in Isaac Sim and provides RoboDojo-RealEval, a reproducible real-world evaluation system with remote cloud access, standardized hardware, scene reset, evaluation protocol, and deployment interface. Together with XPolicyLab, policies can be integrated once and evaluated across simulation and real-world settings with minimal adaptation. We integrate 30 policies into XPolicyLab and evaluate them on RoboDojo, establishing a public leaderboard and systematic analysis of current policy performance. The website is available at http://robodojo-benchmark.com/.",
+        "provider": "OpenAlex",
+        "retrieved_at": "2026-12-06T14:27:00.076953+00:00"
+      },
+      {
+        "id": "L10",
+        "title": "CaP-X: A Framework for Benchmarking and Improving Coding Agents for Robot Manipulation",
+        "authors": [
+          "Max Fu",
+          "Justin Yu",
+          "Karim El-Refai",
+          "Ethan Kou"
+        ],
+        "year": 2026,
+        "url": "https://doi.org/10.48550/arxiv.2603.22435",
+        "abstract": "\"Code-as-Policy\" considers how executable code can complement data-intensive Vision-Language-Action (VLA) methods, yet their effectiveness as autonomous controllers for embodied manipulation remains underexplored. We present CaP-X, an open-access framework for systematically studying Code-as-Policy agents in robot manipulation. At its core is CaP-Gym, an interactive environment in which agents control robots by synthesizing and executing programs that compose perception and control primitives. Building on this foundation, CaP-Bench evaluates frontier language and vision-language models across varying levels of abstraction, interaction, and perceptual grounding. Across 12 models, CaP-Bench reveals a consistent trend: performance improves with human-crafted abstractions but degrades as these priors are removed, exposing a dependence on designer scaffolding. At the same time, we observe that this gap can be mitigated through scaling agentic test-time computation--through multi-turn interaction, structured execution feedback, visual differencing, automatic skill synthesis, and ensembled reasoning--substantially improves robustness even when agents operate over low-level primitives. These findings allow us to derive CaP-Agent0, a training-free framework that recovers human-level reliability on several manipulation tasks in simulation and on real embodiments. We further introduce CaP-RL, showing reinforcement learning with verifiable rewards improves success rates and transfers from sim2real with minimal gap. Together, CaP-X provides a principled, open-access platform for advancing embodied coding agents.",
+        "provider": "OpenAlex",
+        "retrieved_at": "2026-12-06T14:27:00.076964+00:00"
+      },
+      {
+        "id": "L11",
+        "title": "FLAME: A Federated Learning Benchmark for Robotic Manipulation",
+        "authors": [
+          "Santiago Bou Betran",
+          "Alberta Longhini",
+          "Miguel Vasco",
+          "Yuchong Zhang"
+        ],
+        "year": 2025,
+        "url": "https://doi.org/10.1109/iros60139.2025.11245937",
+        "abstract": "Recent progress in robotic manipulation has been fueled by large-scale datasets collected across diverse environments. Training robotic manipulation policies on these datasets is traditionally performed in a centralized manner, raising concerns regarding scalability, adaptability, and data privacy. While federated learning enables decentralized, privacy-preserving training, its application to robotic manipulation remains largely unexplored. We introduce FLAME (Federated Learning Across Manipulation Environments), the first benchmark designed for federated learning in robotic manipulation. FLAME consists of: (i) a set of large-scale datasets of over 160,000 expert demonstrations of multiple manipulation tasks, collected across a wide range of simulated environments; (ii) a training and evaluation framework for robotic policy learning in a federated setting. We evaluate standard federated learning algorithms in FLAME, showing their potential for distributed policy learning and highlighting key challenges. Our benchmark establishes a foundation for scalable, adaptive, and privacy-aware robotic learning. The code is publicly available at https://github.com/KTH-RPL/ELSA-Robotics-Challenge.",
+        "provider": "OpenAlex",
+        "retrieved_at": "2026-12-06T14:27:00.076970+00:00"
+      },
+      {
+        "id": "L12",
+        "title": "THE COLOSSEUM: A Benchmark for Evaluating Generalization for Robotic Manipulation",
+        "authors": [
+          "Wilbert Pumacay",
+          "Ishika Singh",
+          "Jiafei Duan",
+          "Ranjay Krishna"
+        ],
+        "year": 2024,
+        "url": "https://doi.org/10.15607/rss.2024.xx.133",
+        "abstract": "To realize effective large-scale, real-world robotic applications, we must evaluate how well our robot policies adapt to changes in environmental conditions. Unfortunately, a majority of studies evaluate robot performance in environments closely resembling or even identical to the training setup. We present THE COLOSSEUM, a novel simulation benchmark, with 20 diverse manipulation tasks, that enables systematical evaluation of models across 14 axes of environmental perturbations. These perturbations include changes in color, texture, and size of objects, table-tops, and backgrounds; we also vary lighting, distractors, physical properties perturbations and camera pose. Using THE COLOSSEUM, we compare 5 state-of-the-art manipulation models to reveal that their success rate degrades between 30-50% across these perturbation factors. When multiple perturbations are applied in unison, the success rate degrades ≥75%. We identify that changing the number of distractor objects, target object color, or lighting conditions are the perturbations that reduce model performance the most. To verify the ecological validity of our results, we show that our results in simulation are correlated ( R2 = 0.614) to similar perturbations in real-world experiments. We open source code for others to use THE COLOSSEUM, and also release code to 3D print the objects used to replicate the realworld perturbations. Ultimately, we hope that THE COLOSSEUM will serve as a benchmark to identify modeling decisions that systematically improve generalization for manipulation.",
+        "provider": "OpenAlex",
+        "retrieved_at": "2026-12-06T14:27:07.110401+00:00"
+      },
+      {
+        "id": "L13",
+        "title": "Learning Robotic Manipulation through Visual Planning and Acting",
+        "authors": [
+          "Angelina Wang",
+          "Thanard Kurutach",
+          "Kara Liu",
+          "Pieter Abbeel"
+        ],
+        "year": 2019,
+        "url": "https://doi.org/10.15607/rss.2019.xv.074",
+        "abstract": "Planning for robotic manipulation requires reasoning about the changes a robot can affect on objects. When such interactions can be modelled analytically, as in domains with rigid objects, efficient planning algorithms exist. However, in both domestic and industrial domains, the objects of interest can be soft, or deformable, and hard to model analytically. For such cases, we posit that a data-driven modelling approach is more suitable. In recent years, progress in deep generative models has produced methods that learn to 'imagine' plausible images from data. Building on the recent Causal InfoGAN generative model, in this work we learn to imagine goal-directed object manipulation directly from raw image data of self-supervised interaction of the robot with the object. After learning, given a goal observation of the system, our model can generate an imagined plan -a sequence of images that transition the object into the desired goal. To execute the plan, we use it as a reference trajectory to track with a visual servoing controller, which we also learn from the data as an inverse dynamics model. In a simulated manipulation task, we show that separating the problem into visual planning and visual tracking control is more sample efficient and more interpretable than alternative datadriven approaches. We further demonstrate our approach on learning to imagine and execute in 3 environments, the final of which is deformable rope manipulation on a PR2 robot.",
+        "provider": "OpenAlex",
+        "retrieved_at": "2026-12-06T14:27:07.110464+00:00"
+      },
+      {
+        "id": "L14",
+        "title": "UMI on Legs: Making Manipulation Policies Mobile with Manipulation-Centric Whole-body Controllers",
+        "authors": [
+          "Huy Ha",
+          "Yihuai Gao",
+          "Zipeng Fu",
+          "Tan, Jie"
+        ],
+        "year": 2025,
+        "url": "https://doi.org/10.48550/arxiv.2407.10353",
+        "abstract": "We introduce UMI-on-Legs, a new framework that combines real-world and simulation data for quadruped manipulation systems. We scale task-centric data collection in the real world using a hand-held gripper (UMI), providing a cheap way to demonstrate task-relevant manipulation skills without a robot. Simultaneously, we scale robot-centric data in simulation by training whole-body controller for task-tracking without task simulation setups. The interface between these two policies is end-effector trajectories in the task frame, inferred by the manipulation policy and passed to the whole-body controller for tracking. We evaluate UMI-on-Legs on prehensile, non-prehensile, and dynamic manipulation tasks, and report over 70% success rate on all tasks. Lastly, we demonstrate the zero-shot cross-embodiment deployment of a pre-trained manipulation policy checkpoint from prior work, originally intended for a fixed-base robot arm, on our quadruped system. We believe this framework provides a scalable path towards learning expressive manipulation skills on dynamic robot embodiments. Please checkout our website for robot videos, code, and data: https://umi-on-legs.github.io",
+        "provider": "OpenAlex",
+        "retrieved_at": "2026-12-06T14:27:07.110474+00:00"
+      },
+      {
+        "id": "L15",
+        "title": "Grounding Sim-to-Real Generalization in Robotic Manipulation: An Empirical Study with Vision-Language-Action Models",
+        "authors": [
+          "Ruixing Jin",
+          "Zicheng Zhu",
+          "Ruixiang Ouyang",
+          "Sheng Xu"
+        ],
+        "year": 2026,
+        "url": "https://doi.org/10.1007/978-3-032-37602-2_2",
+        "abstract": "",
+        "provider": "OpenAlex",
+        "retrieved_at": "2026-12-06T14:27:07.110482+00:00"
+      }
+    ],
+    "searches": [
+      {
+        "query": "embodied AI safety generalization",
+        "paper_ids": [
+          "L1",
+          "L1",
+          "L2",
+          "L3"
+        ],
+        "status": "ok",
+        "detail": "",
+        "created_at": "2026-12-06T14:23:14.146268+00:00"
+      },
+      {
+        "query": "safe embodied manipulation benchmark",
+        "paper_ids": [
+          "L4",
+          "L5",
+          "L6",
+          "L7"
+        ],
+        "status": "ok",
+        "detail": "",
+        "created_at": "2026-12-06T14:23:18.171051+00:00"
+      },
+      {
+        "query": "visual distribution shift safety constraints robot manipulation benchmark",
+        "paper_ids": [
+          "L8",
+          "L9",
+          "L10",
+          "L11"
+        ],
+        "status": "ok",
+        "detail": "",
+        "created_at": "2026-12-06T14:27:00.076986+00:00"
+      },
+      {
+        "query": "safe RL visual perturbation generalization MuJoCo manipulation",
+        "paper_ids": [
+          "L12",
+          "L13",
+          "L14",
+          "L15"
+        ],
+        "status": "ok",
+        "detail": "",
+        "created_at": "2026-12-06T14:27:07.110500+00:00"
+      }
+    ]
+  }
+}

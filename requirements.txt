@@ -1,0 +1,6 @@
+openai-agents>=0.26,<1
+pydantic>=2.12,<3
+python-dotenv>=1.1,<2
+streamlit>=1.50,<2
+socksio>=1,<2
+requests>=2.32,<3
