@@ -4,3 +4,9 @@ __pycache__/
 config.json
 .streamlit/
 data/*.db
+*.egg-info/
+build/
+dist/
+.venv/
+examples/video/take-*/
+examples/video/*.mp4

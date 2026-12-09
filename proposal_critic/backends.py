@@ -6,8 +6,6 @@ import re
 from abc import ABC, abstractmethod
 from pathlib import Path
 
-from dotenv import load_dotenv
-
 from .schemas import (
     NextAction,
     Priority,
@@ -20,8 +18,7 @@ from .schemas import (
 )
 
 
-SKILL_PATH = Path(__file__).resolve().parent.parent / "skills" / "proposal-review" / "SKILL.md"
-load_dotenv(Path(__file__).resolve().parent.parent / ".env")
+SKILL_PATH = Path(__file__).resolve().parent / "prompts" / "SKILL.md"
 
 
 class ReviewBackend(ABC):
@@ -40,11 +37,13 @@ class AgentsSDKBackend(ReviewBackend):
     """OpenAI Agents SDK adapter with optional OpenAI-compatible base URL."""
 
     def __init__(self, model: str | None = None):
-        config_path = SKILL_PATH.parents[2] / "config.json"
-        config = json.loads(config_path.read_text()) if config_path.exists() else {}
-        api_key = os.getenv("OPENAI_API_KEY") or config.get("api_key")
+        from .config import load_config, workspace_path
+        from .local_files import LocalFiles
+        config = load_config()
+        self.local_files = LocalFiles(workspace_path())
+        api_key = config.get("api_key")
         if not api_key:
-            raise RuntimeError("sdk 模式需要 config.json 的 api_key 或 OPENAI_API_KEY")
+            raise RuntimeError("请先运行 proposal-critic config，或设置 OPENAI_API_KEY")
 
         from agents import Agent, OpenAIResponsesModel
         from openai import AsyncOpenAI
@@ -83,8 +82,9 @@ class AgentsSDKBackend(ReviewBackend):
 
         from .literature import search_literature, validate_citations
         self.emit('status', '正在判断：先探索研究方向，还是审查已有方案')
-        routing = await Runner.run(self.routing_agent, self._build_prompt(state, user_input),
-                                   max_turns=1, run_config=RunConfig(tracing_disabled=True))
+        file_tools = self.local_files.tools(state, self.emit)
+        routing = await Runner.run(self.routing_agent.clone(tools=file_tools), self._build_prompt(state, user_input),
+                                   max_turns=6, run_config=RunConfig(tracing_disabled=True))
         plan = RoutePlan.model_validate(routing.final_output)
         state.workflow = plan.workflow
         state.routing_reason = plan.reason
@@ -93,7 +93,7 @@ class AgentsSDKBackend(ReviewBackend):
         prompt = self._build_prompt(state, user_input)
         from .progress import message_preview
         self.emit('status', '请求已发起，等待模型返回')
-        result = Runner.run_streamed(self.agent, prompt, max_turns=4,
+        result = Runner.run_streamed(self.agent.clone(tools=file_tools), prompt, max_turns=6,
                                     run_config=RunConfig(tracing_disabled=True))
         buffer = ''
         preview = ''
@@ -127,6 +127,7 @@ class AgentsSDKBackend(ReviewBackend):
             'routing_reason': state.routing_reason,
             'papers': [p.model_dump(mode='json') for p in state.papers],
             'recent_searches': [s.model_dump(mode='json') for s in state.searches[-4:]],
+            'local_files': state.local_files,
             'proposal': state.proposal,
             'understanding': state.understanding,
             'problems': [p.model_dump(mode='json') for p in state.problems],

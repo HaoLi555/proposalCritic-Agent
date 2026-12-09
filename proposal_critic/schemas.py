@@ -130,6 +130,7 @@ class ProposalState(BaseModel):
     routing_reason: str = ""
     papers: list[Paper] = Field(default_factory=list)
     searches: list[SearchRecord] = Field(default_factory=list)
+    local_files: dict[str, str] = Field(default_factory=dict)
 
     def problem_map(self) -> dict[str, Problem]:
         return {problem.id: problem for problem in self.problems}

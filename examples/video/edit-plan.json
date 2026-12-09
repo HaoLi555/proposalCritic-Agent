@@ -1,0 +1,128 @@
+{
+  "source": "take-03/raw.webm",
+  "output": "ProposalCritic-demo.mp4",
+  "clips": [
+    {
+      "start": 2,
+      "end": 8,
+      "speed": 1,
+      "caption": "真实 API 演示：启动 Agent，读取本地方案并多轮讨论"
+    },
+    {
+      "start": 85.7,
+      "end": 93.7,
+      "speed": 1,
+      "caption": "输入 /read proposal.md，直接读取当前目录的方案"
+    },
+    {
+      "start": 93.7,
+      "end": 183.8,
+      "speed": 18,
+      "caption": "等待模型返回：保留运行状态与计时"
+    },
+    {
+      "start": 183.8,
+      "end": 196.2,
+      "speed": 2,
+      "caption": "第一轮：接收模型的流式回复"
+    },
+    {
+      "start": 196.2,
+      "end": 215.2,
+      "speed": 1,
+      "caption": "第一轮：发现并发竞态，提出三种修订选择"
+    },
+    {
+      "start": 457.7,
+      "end": 465.7,
+      "speed": 1,
+      "caption": "第二轮：选择数据库约束，明确测试尚未执行"
+    },
+    {
+      "start": 465.7,
+      "end": 550.6,
+      "speed": 16,
+      "caption": "等待模型分析补充内容"
+    },
+    {
+      "start": 550.6,
+      "end": 557.8,
+      "speed": 1,
+      "caption": "第二轮：从预约并发继续追问维护冲突"
+    },
+    {
+      "start": 557.8,
+      "end": 566.2,
+      "speed": 1,
+      "caption": "设计已明确仍保留“待验证”，不会自动当作已通过"
+    },
+    {
+      "start": 566.4,
+      "end": 572.3,
+      "speed": 1,
+      "caption": "输入 /web，在服务器启动网页端"
+    },
+    {
+      "start": 572.3,
+      "end": 586.3,
+      "speed": 1,
+      "caption": "Chromium 实际打开网页：同一会话、同一问题清单"
+    },
+    {
+      "source": "take-04/raw.webm",
+      "start": 6.5,
+      "end": 11.5,
+      "speed": 1,
+      "caption": "补录说明：录制中断后，恢复原会话继续操作"
+    },
+    {
+      "source": "take-04/raw.webm",
+      "start": 12,
+      "end": 20,
+      "speed": 1,
+      "caption": "第三轮：在网页提交维护规则和通知机制的修订"
+    },
+    {
+      "source": "take-04/raw.webm",
+      "start": 20,
+      "end": 151,
+      "speed": 24,
+      "caption": "等待真实模型回复：页面持续显示执行计时"
+    },
+    {
+      "source": "take-04/raw.webm",
+      "start": 151,
+      "end": 159.5,
+      "speed": 1,
+      "caption": "网页正在接收第三轮回复"
+    },
+    {
+      "source": "take-04/raw.webm",
+      "start": 164.1,
+      "end": 175.7,
+      "speed": 1,
+      "caption": "继续追问：管理员确认时，预约列表已经变化怎么办？"
+    },
+    {
+      "source": "take-04/raw.webm",
+      "start": 176.4,
+      "end": 179.8,
+      "speed": 1,
+      "caption": "返回终端，自动读取网页保存的最新会话"
+    },
+    {
+      "source": "take-04/raw.webm",
+      "start": 180.3,
+      "end": 192.5,
+      "speed": 1,
+      "caption": "查看同步的问题清单：尚未实测的部分保持待验证"
+    },
+    {
+      "source": "take-04/raw.webm",
+      "start": 193,
+      "end": 195.7,
+      "speed": 1,
+      "caption": "三轮讨论已保存｜真实回复，等待片段已加速"
+    }
+  ]
+}

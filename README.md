@@ -1,81 +1,146 @@
 # ProposalCritic
 
-一个有状态的科研与工程方案审查 Agent。完整设计见 [IDEA.md](IDEA.md)。
+一个可以读取本地方案、检索相关文献并与你多轮讨论的命令行 Agent。只有一句研究方向时先帮助形成草案，方案明确后再审查设计、证据和验证方法。输入 `/web` 可切换到网页继续同一会话。
 
-## 研究探索与方案审查
+技术栈：Python、OpenAI Agents SDK、Markdown Skills、SQLite、Rich / prompt-toolkit、Streamlit。不需要训练模型、向量数据库或额外的检索 API Key。工作方案见 [IDEA.md](IDEA.md)。
 
-现在支持一句话的研究方向。每轮由同一模型先规划流程和检索词，程序执行有界检索，再由模型结合结果讨论：
+## 安装
 
-- `explore`：方向尚模糊，搜索相关论文，给出候选问题、最小实验与局限，再询问一个关键选择。
-- `review`：已有任务、方法和评价设计，进入原有审查。流程根据用户实际补充切换，不按字数硬判断。
-
-文献工具使用 OpenAlex（元数据与可用摘要），失败或无结果时回退 arXiv。无需额外检索密钥，但公开服务可能限流或不可用。单轮最多两个查询、每个来源返回最多四篇；会话内复用成功查询并去重。只发送短的公开主题关键词；程序拦截网址、邮箱、常见密钥样式和过长查询，这不是完整的敏感信息识别保证，未发表私有细节不应加入关键词。
-引用 ID 和链接必须对应实际检索记录。文献标题/摘要可用于寻找线索，不能证明研究空白、论文全文结论或用户方法有效；检索失败会明确记录，不伪造来源。页面可查看检索记录，导出 JSON 包含来源和检索时间。
-
-真实三轮回归：`python scripts/run_exploration.py`，输入与输出保存在 `examples/exploration/`。这是合成用户输入的实际 API 测试。
-
-## 完整方案的真实 API 多轮示例
-
-`examples/realistic/` 包含五份完整软件设计方案：设备预约、企业知识问答、报名收费、课程互评、故障告警。
-每个目录的 `proposal.md` 为完整输入，`session.json` 保存实际模型返回及状态，`TRANSCRIPT.md` 展示全部对话，`FINAL_ANALYSIS.md` 为最终分析。
-模拟用户根据 `author_facts.json` 中的事实卡逐轮回答当前问题。这是合成场景的真实 API 测试，不是真实用户研究，也不代表已经实施方案或完成其中的实验。
-
-可直接读取本地 `config.json` 的 `api_key`、`api_url`、`model`；环境变量优先。配置文件已加入忽略列表，不应提交或分享。
-本次经用户确认，将配置中的模型名修正为服务端可用的 `DeepSeek-V4-Flash-0731`；地址和密钥保持原值。
+需要 Python 3.11 或更新版本。获取包含此版本的仓库代码后，推荐通过 pipx 安装为独立命令：
 
 ```bash
-PROPOSAL_CRITIC_MODEL=DeepSeek-V4-Flash-0731 python scripts/run_realistic.py
-PROPOSAL_CRITIC_MODEL=DeepSeek-V4-Flash-0731 streamlit run app.py
+git clone https://github.com/HaoLi555/proposalCritic-Agent.git
+cd proposalCritic-Agent
+pipx install .
+proposal-critic
 ```
 
-示例默认最多七轮（含首轮和最终分析），每轮保存检查点；再次运行会继续未完成记录并跳过已经完成的案例。需要全新评测时，请先将旧输出移至另一个目录保留。`--case 01_booking` 可运行单个案例。
-页面支持查看全部对话、恢复 SQLite 中的会话、下载 JSON，以及随时结束并生成最终分析。应用默认最多十二轮，最后一轮必须生成总结，不会直接截断讨论。
-
-## 安装与运行
+没有 pipx 时，也可在虚拟环境安装：
 
 ```bash
-python -m pip install -r requirements.txt
-cp .env.example .env
-streamlit run app.py
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install .
+proposal-critic
 ```
 
-已有 `config.json` 时可以跳过复制 `.env`。否则在 `.env` 设置 `OPENAI_API_KEY` 和 `PROPOSAL_CRITIC_MODEL`；使用兼容服务时再设置 `OPENAI_BASE_URL`。非空环境变量优先于配置文件。
+Windows PowerShell 激活命令为 `.venv\Scripts\Activate.ps1`。开发时使用 `python -m pip install -e .`。当前以 Linux 为实际验证环境。
 
-页面固定使用真实模型，不再显示 sdk/demo 选择。开发者仍可通过脚本运行确定性流程测试：
+安装包包含完整提示词和 Web 入口。安装后可以进入自己的项目目录运行，不需要留在源码目录。此项目尚未发布到 PyPI，不要使用 `pip install proposal-critic` 下载同名未知包。
+
+## 首次配置
+
+首次启动且没有配置时，会出现引导；也可以随时运行：
 
 ```bash
-python scripts/run_examples.py
+proposal-critic config
 ```
 
-演示后端只用于验证状态机、持久化和 UI，不代表大模型的实际审查质量。
+- OpenAI：选择默认服务，只需输入 API Key，默认模型为 `gpt-5-mini`。
+- OpenAI 兼容服务：输入 API Key、Base URL 和服务提供的模型名。服务需要支持工具调用和结构化输出；仅凭 Key 无法推断任意服务商的地址。
 
-## 命令行
+密钥隐藏输入，保存到 `~/.config/proposal-critic/config.json`（支持 `XDG_CONFIG_HOME`），POSIX 系统文件权限为 `0600`。配置优先级：非空环境变量 > 用户配置 > 源码目录已有 `config.json`。兼容既有 `api_key`、`api_url`、`model` 三个字段。
 
-交互式多轮审查（读取同一个 config.json）：
+也可以设置 `OPENAI_API_KEY`、`OPENAI_BASE_URL`、`PROPOSAL_CRITIC_MODEL`。源码目录原有 `.env` 继续支持。项目工作目录里的任意 `config.json` 不会被自动当作 API 配置读取。
+
+## 在终端使用
 
 ```bash
-python -m proposal_critic.cli chat --file examples/realistic/01_booking/proposal.md
-# 或粘贴多行方案，以单独一行 /send 提交
-python -m proposal_critic.cli chat
-# 恢复之前的会话
-python -m proposal_critic.cli chat --resume 会话ID
+cd /path/to/your/project
+proposal-critic
+# 或指定允许读取的工作目录
+proposal-critic --workspace /path/to/your/project
+# 直接从文件或一句方向开始
+proposal-critic --file docs/proposal.md
+proposal-critic --text "想研究视觉变化下机械臂的安全泛化"
 ```
 
-每轮输入补充并回车；`/issues` 查看问题，`/summary` 生成最终分析，`/quit` 保存退出。`Ctrl+C` 可中断当前请求，之前完成的轮次保留。会话默认保存到 `data/proposal_critic.db`，与页面共用。
+在对话框里可以输入：
 
-页面和 CLI 都显示实际执行状态、已用时间，并逐步展示回复。未完成的预览不提交到问题清单；只有完整输出校验成功后才保存。原始 JSON、内部分析字段不作为进度文字展示。
-每轮现在包括流程规划和回复两次模型执行，必要时还会检索；总等待上限默认 300 秒，可通过 `PROPOSAL_CRITIC_TIMEOUT` 修改。检索词、运行状态和计时会持续显示。取消了 SDK 自动重试，避免故障时无提示地倍增等待。流式显示不会保证基础模型计算时间变短。
-
-单轮命令保持可用；添加 `--json` 可输出完整结构化结果：
-
-```bash
-python -m proposal_critic.cli review --mode demo --text "你的方案"
-python -m proposal_critic.cli review --mode sdk --file proposal.txt
+```text
+/read docs/proposal.md
+请读取 docs/proposal.md，再结合 src/reservations.py 检查并发预约设计。
+/web
 ```
 
-## 测试
+第一行直接读取文件并提交讨论。第二行让模型按需调用本地文件工具，可先列出文件再阅读。相对路径以工作目录为准；带空格的路径直接跟在 `/read` 后即可。
+
+界面提供欢迎卡片、Markdown 回复、代码高亮、运行状态与计时、流式预览、底部快捷键提示。Tab 补全命令和 `/read` 的路径，↑ 查本次运行的输入历史，Enter 发送。支持终端多行粘贴；也可使用 `/paste`，以单独一行 `/send` 提交。`--plain` 禁用装饰，管道环境自动使用纯文本。
+
+| 命令 | 用途 |
+| --- | --- |
+| `/read 路径` | 读取本地文件并讨论 |
+| `/files` | 列出支持读取的文件，最多 200 个 |
+| `/web` | 在网页继续，终端按 Enter 返回并关闭本次网页服务 |
+| `/issues` | 查看问题的优先级和状态 |
+| `/summary` | 生成最终分析，保留未解决、待验证事项 |
+| `/sessions`、`/resume 完整ID` | 查看和恢复会话 |
+| `/new` | 新建讨论 |
+| `/retry` | 重试上次失败的输入 |
+| `/help`、`/quit` | 帮助、退出 |
+
+Ctrl+D 退出；输入时 Ctrl+C 清空输入，请求期间 Ctrl+C 中断并退出。只有已校验完成的轮次会保存。讨论结束后仍可查看记录，输入 `/new` 开始下一份方案。
+
+本地文件目前支持 UTF-8 文本、Markdown、常见代码格式和带文字层的 PDF。普通文件不超过 200 KB，PDF 不超过 10 MB / 60 页，提取正文不超过 40000 字符；超限明确报错，不静默截断。模型工具累计文件上下文不超过 120000 字符。暂不支持 DOCX、扫描 PDF / OCR、图片或二进制格式。
+
+文件只读，不执行命令、不修改文件；限制在选定工作目录内，包括解析符号链接后的真实路径。跳过隐藏目录、依赖目录和常见凭据配置文件。读取正文会发给配置的模型，并随会话保存在本机；文件名检查不是完整的敏感信息识别工具，请选择合适的工作目录。
+
+## Web 与会话
+
+在终端输入 `/web` 会在本机回环地址启动 Streamlit 并尝试打开浏览器，自动载入当前会话。网页期间终端等待；回到终端按 Enter 后关闭该服务，并重新加载网页保存的最新会话。也支持从空白终端在网页新建讨论后返回。不要同时在多个网页标签中编辑同一会话。
+
+独立启动网页：
 
 ```bash
+proposal-critic web
+proposal-critic web --port 8502 --no-browser
+```
+
+Ctrl+C 停止独立 Web 服务。网页支持本地文件路径、连续讨论、问题清单、文献来源、历史恢复和 JSON 导出。旧命令 `streamlit run app.py` 仍可从源码目录运行。
+
+SSH 服务器不能直接打开你电脑上的浏览器。可固定端口启动并转发，例如：
+
+```bash
+# 服务器上
+proposal-critic --port 8502 --no-browser
+# 然后在 Agent 中输入 /web
+# 自己电脑另开终端
+ssh -L 8502:127.0.0.1:8502 user@server
+```
+
+再在自己电脑打开 `http://127.0.0.1:8502`。Web 默认只监听回环地址。
+
+会话默认保存在 `~/.local/share/proposal-critic/<工作目录标识>/sessions.db`，支持 `XDG_DATA_HOME`。不同工作目录分别保存；同一目录的终端与网页共享数据库。源码目录已有的 `data/proposal_critic.db` 会继续使用。可用 `--db` 或 `PROPOSAL_CRITIC_DB` 覆盖路径。
+
+## Agent Flow
+
+```text
+用户输入 / 本地文件
+  → 同一模型规划流程，必要时调用本地读取工具
+  → explore：公开文献检索 → 候选问题、最小实验、局限 → 用户选择
+    review：审查具体目标、设计、假设和验证方法 → 一个主要追问
+  → 校验引用和问题状态 → 保存 SQLite → 下一轮或最终分析
+```
+
+规划与回复使用同一模型，按用户确认的内容切换流程，不按字数判断。单轮可以多次调用文件工具。正常轮次含流程规划和回复两次模型执行；工具调用可能增加模型执行次数。默认整轮上限 300 秒，可用 `PROPOSAL_CRITIC_TIMEOUT` 修改。真实执行状态、查询关键词和计时持续显示；流式界面不保证模型计算更快。
+
+文献来自 OpenAlex，失败或无结果时回退 arXiv；每轮最多两个查询、每个来源最多四篇，会话内缓存并去重。当前读取的是元数据与可用摘要，不是全文。引用 ID 和链接必须来自实际检索记录，但这不能证明研究空白、语义归因或用户方法有效。
+
+实际使用的提示词在 `proposal_critic/prompts/`，随安装包分发。`skills/proposal-review/` 保留可发现入口，指向同一份规范。
+
+## 脚本、示例与验证
+
+```bash
+proposal-critic review --file docs/proposal.md --json
+python -m proposal_critic --help
 python -m unittest discover -s tests -v
-python scripts/run_examples.py
+python -m build --wheel
 ```
+
+单轮 `review --json` 的标准输出为结构化结果，进度在标准错误流；原来的 `python -m proposal_critic.cli ...` 仍可用。
+
+- [CLI 本地文件实例](examples/cli/README.md)：真实模型调用读取工具，并核对仅存在于文件中的标记。
+- [研究探索实例](examples/exploration/README.md)：一句方向 → 文献讨论 → 明确方案审查。
+- [五份完整软件方案](examples/realistic/REPORT.md)：完整输入、多轮讨论、最终分析与质性复核。
+
+上述用户输入为合成场景，模型回复实际调用 API，不是真实用户研究或方案实验已经通过。`DemoBackend` 仅在开发测试中使用，不出现在正常用户的运行模式选择中。历史短规则演示仍保留在 `examples/`。

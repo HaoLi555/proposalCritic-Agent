@@ -1,0 +1,173 @@
+[
+  {
+    "start": 0,
+    "duration": 6.0,
+    "caption": "真实 API 演示：启动 Agent，读取本地方案并多轮讨论",
+    "source": "take-03/raw.webm",
+    "source_start": 2,
+    "source_end": 8,
+    "speed": 1
+  },
+  {
+    "start": 6.0,
+    "duration": 8.0,
+    "caption": "输入 /read proposal.md，直接读取当前目录的方案",
+    "source": "take-03/raw.webm",
+    "source_start": 85.7,
+    "source_end": 93.7,
+    "speed": 1
+  },
+  {
+    "start": 14.0,
+    "duration": 5.01,
+    "caption": "等待模型返回：保留运行状态与计时  ｜ 18 倍速",
+    "source": "take-03/raw.webm",
+    "source_start": 93.7,
+    "source_end": 183.8,
+    "speed": 18
+  },
+  {
+    "start": 19.01,
+    "duration": 6.2,
+    "caption": "第一轮：接收模型的流式回复  ｜ 2 倍速",
+    "source": "take-03/raw.webm",
+    "source_start": 183.8,
+    "source_end": 196.2,
+    "speed": 2
+  },
+  {
+    "start": 25.21,
+    "duration": 19.0,
+    "caption": "第一轮：发现并发竞态，提出三种修订选择",
+    "source": "take-03/raw.webm",
+    "source_start": 196.2,
+    "source_end": 215.2,
+    "speed": 1
+  },
+  {
+    "start": 44.21,
+    "duration": 8.0,
+    "caption": "第二轮：选择数据库约束，明确测试尚未执行",
+    "source": "take-03/raw.webm",
+    "source_start": 457.7,
+    "source_end": 465.7,
+    "speed": 1
+  },
+  {
+    "start": 52.21,
+    "duration": 5.31,
+    "caption": "等待模型分析补充内容  ｜ 16 倍速",
+    "source": "take-03/raw.webm",
+    "source_start": 465.7,
+    "source_end": 550.6,
+    "speed": 16
+  },
+  {
+    "start": 57.51,
+    "duration": 7.2,
+    "caption": "第二轮：从预约并发继续追问维护冲突",
+    "source": "take-03/raw.webm",
+    "source_start": 550.6,
+    "source_end": 557.8,
+    "speed": 1
+  },
+  {
+    "start": 64.71,
+    "duration": 8.4,
+    "caption": "设计已明确仍保留“待验证”，不会自动当作已通过",
+    "source": "take-03/raw.webm",
+    "source_start": 557.8,
+    "source_end": 566.2,
+    "speed": 1
+  },
+  {
+    "start": 73.11,
+    "duration": 5.9,
+    "caption": "输入 /web，在服务器启动网页端",
+    "source": "take-03/raw.webm",
+    "source_start": 566.4,
+    "source_end": 572.3,
+    "speed": 1
+  },
+  {
+    "start": 79.01,
+    "duration": 14.0,
+    "caption": "Chromium 实际打开网页：同一会话、同一问题清单",
+    "source": "take-03/raw.webm",
+    "source_start": 572.3,
+    "source_end": 586.3,
+    "speed": 1
+  },
+  {
+    "start": 93.01,
+    "duration": 5.0,
+    "caption": "补录说明：录制中断后，恢复原会话继续操作",
+    "source": "take-04/raw.webm",
+    "source_start": 6.5,
+    "source_end": 11.5,
+    "speed": 1
+  },
+  {
+    "start": 98.01,
+    "duration": 8.0,
+    "caption": "第三轮：在网页提交维护规则和通知机制的修订",
+    "source": "take-04/raw.webm",
+    "source_start": 12,
+    "source_end": 20,
+    "speed": 1
+  },
+  {
+    "start": 106.01,
+    "duration": 5.46,
+    "caption": "等待真实模型回复：页面持续显示执行计时  ｜ 24 倍速",
+    "source": "take-04/raw.webm",
+    "source_start": 20,
+    "source_end": 151,
+    "speed": 24
+  },
+  {
+    "start": 111.47,
+    "duration": 8.5,
+    "caption": "网页正在接收第三轮回复",
+    "source": "take-04/raw.webm",
+    "source_start": 151,
+    "source_end": 159.5,
+    "speed": 1
+  },
+  {
+    "start": 119.97,
+    "duration": 11.6,
+    "caption": "继续追问：管理员确认时，预约列表已经变化怎么办？",
+    "source": "take-04/raw.webm",
+    "source_start": 164.1,
+    "source_end": 175.7,
+    "speed": 1
+  },
+  {
+    "start": 131.57,
+    "duration": 3.4,
+    "caption": "返回终端，自动读取网页保存的最新会话",
+    "source": "take-04/raw.webm",
+    "source_start": 176.4,
+    "source_end": 179.8,
+    "speed": 1
+  },
+  {
+    "start": 134.97,
+    "duration": 12.2,
+    "caption": "查看同步的问题清单：尚未实测的部分保持待验证",
+    "source": "take-04/raw.webm",
+    "source_start": 180.3,
+    "source_end": 192.5,
+    "speed": 1
+  },
+  {
+    "start": 147.17,
+    "duration": 2.7,
+    "caption": "三轮讨论已保存｜真实回复，等待片段已加速",
+    "source": "take-04/raw.webm",
+    "source_start": 193,
+    "source_end": 195.7,
+    "speed": 1
+  }
+]

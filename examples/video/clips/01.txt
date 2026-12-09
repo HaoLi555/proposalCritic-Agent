@@ -1,0 +1,1 @@
+输入 /read proposal.md，直接读取当前目录的方案

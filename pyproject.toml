@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "proposal-critic"
+version = "0.2.0"
+description = "A conversational proposal critic with literature search, local files, and terminal/web interfaces"
+readme = "README.md"
+requires-python = ">=3.11"
+dynamic = ["dependencies"]
+
+[project.scripts]
+proposal-critic = "proposal_critic.cli:main"
+
+[tool.setuptools]
+packages = ["proposal_critic", "proposal_critic.prompts"]
+
+[tool.setuptools.dynamic]
+dependencies = {file = ["requirements.txt"]}
+
+[tool.setuptools.package-data]
+proposal_critic = ["prompts/*.md"]

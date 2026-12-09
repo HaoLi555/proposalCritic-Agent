@@ -5,6 +5,7 @@ import os
 from .backends import ReviewBackend, create_backend
 from .schemas import NextAction, ProposalState, ReviewDecision, TurnRecord
 from .storage import SQLiteStore
+from .config import database_path
 
 
 class ProposalCritic:
@@ -16,7 +17,7 @@ class ProposalCritic:
     ):
         self.backend = backend or create_backend()
         self.store = store or SQLiteStore(
-            os.getenv("PROPOSAL_CRITIC_DB", "data/proposal_critic.db")
+            database_path()
         )
         self.max_turns = max_turns or int(os.getenv("PROPOSAL_CRITIC_MAX_TURNS", "12"))
         if self.max_turns < 1:
