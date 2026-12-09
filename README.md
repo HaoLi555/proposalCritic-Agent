@@ -141,11 +141,3 @@ python -m proposal_critic --help
 python -m unittest discover -s tests -v
 python -m build --wheel
 ```
-
-单轮 `review --json` 的标准输出为结构化结果，进度在标准错误流；原来的 `python -m proposal_critic.cli ...` 仍可用。
-
-- [CLI 本地文件实例](examples/cli/README.md)：真实模型调用读取工具，并核对仅存在于文件中的标记。
-- [研究探索实例](examples/exploration/README.md)：一句方向 → 文献讨论 → 明确方案审查。
-- [五份完整软件方案](examples/realistic/REPORT.md)：完整输入、多轮讨论、最终分析与质性复核。
-
-上述用户输入为合成场景，模型回复实际调用 API，不是真实用户研究或方案实验已经通过。`DemoBackend` 仅在开发测试中使用，不出现在正常用户的运行模式选择中。历史短规则演示仍保留在 `examples/`。
