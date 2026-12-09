@@ -1,0 +1,209 @@
+[
+  {
+    "start": 0,
+    "duration": 8.0,
+    "caption": "",
+    "source": "presentation/01-intro.png",
+    "source_start": 0,
+    "source_end": 8,
+    "speed": 1
+  },
+  {
+    "start": 8.0,
+    "duration": 11.0,
+    "caption": "",
+    "source": "presentation/02-users.png",
+    "source_start": 0,
+    "source_end": 11,
+    "speed": 1
+  },
+  {
+    "start": 19.0,
+    "duration": 14.0,
+    "caption": "",
+    "source": "presentation/03-ethics.png",
+    "source_start": 0,
+    "source_end": 14,
+    "speed": 1
+  },
+  {
+    "start": 33.0,
+    "duration": 12.0,
+    "caption": "",
+    "source": "presentation/04-features.png",
+    "source_start": 0,
+    "source_end": 12,
+    "speed": 1
+  },
+  {
+    "start": 45.0,
+    "duration": 12.0,
+    "caption": "",
+    "source": "presentation/05-proposal.png",
+    "source_start": 0,
+    "source_end": 12,
+    "speed": 1
+  },
+  {
+    "start": 57.0,
+    "duration": 3.0,
+    "caption": "启动 ProposalCritic",
+    "source": "take-03/raw.webm",
+    "source_start": 2,
+    "source_end": 5,
+    "speed": 1
+  },
+  {
+    "start": 60.0,
+    "duration": 5.0,
+    "caption": "读取工作目录中的 proposal.md",
+    "source": "take-03/raw.webm",
+    "source_start": 85.7,
+    "source_end": 90.7,
+    "speed": 1
+  },
+  {
+    "start": 65.0,
+    "duration": 4.13,
+    "caption": "第一轮：定位并发预约的关键风险  ｜ 3 倍速",
+    "source": "take-03/raw.webm",
+    "source_start": 183.8,
+    "source_end": 196.2,
+    "speed": 3
+  },
+  {
+    "start": 69.13,
+    "duration": 10.0,
+    "caption": "不仅指出问题，还说明影响和可选修订",
+    "source": "take-03/raw.webm",
+    "source_start": 196.2,
+    "source_end": 206.2,
+    "speed": 1
+  },
+  {
+    "start": 79.13,
+    "duration": 7.0,
+    "caption": "用户确认约束设计，明确测试尚未执行",
+    "source": "take-03/raw.webm",
+    "source_start": 457.7,
+    "source_end": 464.7,
+    "speed": 1
+  },
+  {
+    "start": 86.13,
+    "duration": 8.0,
+    "caption": "继续追问维护冲突；已明确的设计仍待验证",
+    "source": "take-03/raw.webm",
+    "source_start": 557.8,
+    "source_end": 565.8,
+    "speed": 1
+  },
+  {
+    "start": 94.13,
+    "duration": 5.0,
+    "caption": "/web 打开网页，接续同一段讨论",
+    "source": "take-03/raw.webm",
+    "source_start": 566.4,
+    "source_end": 571.4,
+    "speed": 1
+  },
+  {
+    "start": 99.13,
+    "duration": 6.0,
+    "caption": "问题状态与讨论记录随会话保留",
+    "source": "take-03/raw.webm",
+    "source_start": 572.3,
+    "source_end": 578.3,
+    "speed": 1
+  },
+  {
+    "start": 105.13,
+    "duration": 6.0,
+    "caption": "用户补充：维护取消须确认，通知通过 outbox 重试",
+    "source": "take-04/raw.webm",
+    "source_start": 12,
+    "source_end": 18,
+    "speed": 1
+  },
+  {
+    "start": 111.13,
+    "duration": 11.0,
+    "caption": "确认范围变化时，不能静默取消新的预约",
+    "source": "take-04/raw.webm",
+    "source_start": 164.1,
+    "source_end": 175.1,
+    "speed": 1
+  },
+  {
+    "start": 122.13,
+    "duration": 5.0,
+    "caption": "回到终端，问题清单保持同步",
+    "source": "take-04/raw.webm",
+    "source_start": 180.3,
+    "source_end": 185.3,
+    "speed": 1
+  },
+  {
+    "start": 127.13,
+    "duration": 8.0,
+    "caption": "用户确定锁、冲突处理与权限规则",
+    "source": "take-06/raw.webm",
+    "source_start": 5.7,
+    "source_end": 13.7,
+    "speed": 1
+  },
+  {
+    "start": 135.13,
+    "duration": 5.8,
+    "caption": "关键选择已确认，实施与测试仍须完成",
+    "source": "take-06/raw.webm",
+    "source_start": 61.9,
+    "source_end": 67.7,
+    "speed": 1
+  },
+  {
+    "start": 140.93,
+    "duration": 5.0,
+    "caption": "/plan 根据讨论生成交接方案草稿",
+    "source": "take-06/raw.webm",
+    "source_start": 67.8,
+    "source_end": 72.8,
+    "speed": 1
+  },
+  {
+    "start": 145.93,
+    "duration": 8.8,
+    "caption": "预览方案，保留验收任务与未关闭问题",
+    "source": "take-06/raw.webm",
+    "source_start": 155.9,
+    "source_end": 164.7,
+    "speed": 1
+  },
+  {
+    "start": 154.73,
+    "duration": 10.8,
+    "caption": "/save 确认保存，工作目录生成 PLAN.md",
+    "source": "take-06/raw.webm",
+    "source_start": 164.8,
+    "source_end": 175.6,
+    "speed": 1
+  },
+  {
+    "start": 165.53,
+    "duration": 8.0,
+    "caption": "",
+    "source": "presentation/06-plan.png",
+    "source_start": 0,
+    "source_end": 8,
+    "speed": 1
+  },
+  {
+    "start": 173.53,
+    "duration": 6.47,
+    "caption": "",
+    "source": "presentation/06-plan-tasks.png",
+    "source_start": 0,
+    "source_end": 6.4667,
+    "speed": 1
+  }
+]

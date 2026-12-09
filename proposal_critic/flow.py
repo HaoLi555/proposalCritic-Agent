@@ -3,7 +3,7 @@ from __future__ import annotations
 import os
 
 from .backends import ReviewBackend, create_backend
-from .schemas import NextAction, ProposalState, ReviewDecision, TurnRecord
+from .schemas import NextAction, ProposalState, ReviewDecision, TurnRecord, PlanDraft
 from .storage import SQLiteStore
 from .config import database_path
 
@@ -74,6 +74,8 @@ class ProposalCritic:
         if decision.focus_problem_id and decision.focus_problem_id not in known:
             raise ValueError(f"焦点引用未知问题：{decision.focus_problem_id}")
 
+        state.plan_markdown = ''
+        state.plan_source_turn = None
         state.understanding = decision.understanding
         state.workflow = decision.workflow
         state.turn_count += 1
@@ -86,3 +88,25 @@ class ProposalCritic:
         )
         if decision.next_action == NextAction.SUMMARIZE:
             state.finished = True
+
+    async def prepare_plan(self, state):
+        if not state.history:
+            raise ValueError('请先讨论方案，再生成交接草稿。')
+        from .plan import append_review_record
+        draft = PlanDraft.model_validate(await self.backend.draft_plan(state.model_copy(deep=True)))
+        working = state.model_copy(deep=True)
+        working.plan_markdown = append_review_record(draft.user_message, working)
+        working.plan_source_turn = working.turn_count
+        self.store.save(working)
+        state.__dict__.update(working.__dict__)
+        return PlanDraft(user_message=working.plan_markdown)
+
+    def reopen(self, state):
+        if state.turn_count >= self.max_turns:
+            raise ValueError('已达到本会话轮数上限，请另开会话并读取已有 PLAN.md。')
+        working = state.model_copy(deep=True)
+        working.finished = False
+        working.plan_markdown = ''
+        working.plan_source_turn = None
+        self.store.save(working)
+        state.__dict__.update(working.__dict__)

@@ -21,7 +21,7 @@ class Terminal:
             from prompt_toolkit.history import InMemoryHistory
             from prompt_toolkit.styles import Style
             commands = ['/read ', '/files', '/web', '/help', '/issues', '/summary',
-                        '/sessions', '/resume ', '/new', '/retry', '/quit', '/paste']
+                        '/sessions', '/resume ', '/new', '/retry', '/quit', '/paste', '/plan', '/save', '/continue']
             class CommandCompleter(Completer):
                 def get_completions(self, document, complete_event):
                     text = document.text_before_cursor

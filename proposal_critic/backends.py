@@ -15,6 +15,7 @@ from .schemas import (
     ProposalState,
     ReviewDecision,
     RoutePlan,
+    PlanDraft,
 )
 
 
@@ -31,6 +32,9 @@ class ReviewBackend(ABC):
     @abstractmethod
     async def review(self, state: ProposalState, user_input: str) -> ReviewDecision:
         raise NotImplementedError
+
+    async def draft_plan(self, state):
+        raise RuntimeError('该后端不支持生成方案草稿')
 
 
 class AgentsSDKBackend(ReviewBackend):
@@ -119,6 +123,28 @@ class AgentsSDKBackend(ReviewBackend):
         output.workflow = plan.workflow
         validate_citations(output, state.papers)
         return output
+
+    async def draft_plan(self, state):
+        from agents import Runner, RunConfig
+        from .progress import message_preview
+        agent = self.agent.clone(name='ProposalCritic 交接方案',
+            instructions=(SKILL_PATH.parent / 'plan.md').read_text(encoding='utf-8'),
+            output_type=PlanDraft, tools=[])
+        self.emit('status', '正在整合用户已确认的选择与待验证事项')
+        result = Runner.run_streamed(agent, self._build_prompt(state, '请生成待用户确认的交接方案草稿。'),
+            max_turns=1, run_config=RunConfig(tracing_disabled=True))
+        buffer = ''
+        try:
+            async for event in result.stream_events():
+                if event.type == 'raw_response_event' and event.data.type == 'response.output_text.delta':
+                    buffer += event.data.delta
+                    self.emit('message', message_preview(buffer))
+        finally:
+            if not result.is_complete:
+                result.cancel()
+                async for _ in result.stream_events():
+                    pass
+        return PlanDraft.model_validate(result.final_output)
 
     @staticmethod
     def _build_prompt(state: ProposalState, user_input: str) -> str:

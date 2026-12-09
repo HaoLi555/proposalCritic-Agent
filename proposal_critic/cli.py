@@ -15,6 +15,7 @@ from .progress import run_turn
 from .storage import SQLiteStore
 from .terminal import Terminal
 from .web import launch_web, stop_web
+from .plan import save_plan
 
 
 HELP = '''/read 路径   读取本地文本、代码或 PDF（路径可含空格）
@@ -22,6 +23,9 @@ HELP = '''/read 路径   读取本地文本、代码或 PDF（路径可含空格
 /web         打开网页继续当前会话，返回终端后自动重载
 /issues      查看问题清单
 /summary     结束讨论并生成最终分析
+/plan        整理已确认的选择，预览交接方案草稿
+/save [文件名] 确认草稿并保存为 PLAN.md（不覆盖已有文件）
+/continue    在阶段总结后继续修改方案
 /sessions    列出已保存会话
 /resume ID   恢复会话
 /new         开始新讨论
@@ -157,6 +161,27 @@ async def run(args):
                 ui.issues(state) if state else ui.note('请先开始讨论。')
                 text = None
                 continue
+            if command == '/save':
+                try:
+                    if state is None:
+                        raise ValueError('请先讨论方案并使用 /plan 生成草稿。')
+                    state = critic.store.load(state.session_id)
+                    path = save_plan(state, workspace, argument.strip() or 'PLAN.md')
+                    ui.note(f'已按你的确认保存：{path}\n可交给后续开发 Agent 或人工审核；待验证项已保留。')
+                except (OSError, ValueError) as exc:
+                    ui.note(str(exc))
+                text = None
+                continue
+            if command == '/continue':
+                try:
+                    if state is None:
+                        raise ValueError('请先开始讨论。')
+                    critic.reopen(state)
+                    ui.note('已恢复讨论；修改后请重新生成方案草稿。')
+                except ValueError as exc:
+                    ui.note(str(exc))
+                text = None
+                continue
             if command == '/read':
                 try:
                     text = files.read(argument.strip().strip('\"\''))
@@ -169,17 +194,18 @@ async def run(args):
                 if not text:
                     ui.note('没有失败的输入。')
                     continue
-            elif command.startswith('/') and command != '/summary':
+            elif command.startswith('/') and command not in ('/summary', '/plan'):
                 ui.note('未知命令，输入 /help 查看。')
                 text = None
                 continue
             final = text == '/summary'
-            if state and state.finished:
-                ui.note('该讨论已结束；输入 /new 开始新讨论，或 /issues 查看问题。')
+            plan = text == '/plan'
+            if state and state.finished and not plan:
+                ui.note('本阶段已总结；/continue 继续修改，/plan 整理交接方案，/new 新建讨论。')
                 text = None
                 continue
             if not state:
-                if final:
+                if final or plan:
                     ui.note('请先输入想法或读取文件。')
                     text = None
                     continue
@@ -202,7 +228,7 @@ async def run(args):
                             print(preview[len(emitted):], end='', flush=True)
                             emitted = preview
                 try:
-                    decision = await run_turn(critic, state, text, update, finalize=final)
+                    decision = await run_turn(critic, state, text, update, finalize=final, plan=plan)
                 except Exception as exc:
                     failed = text
                     ui.note(f'本轮失败（{type(exc).__name__}），未保存未完成结果。/retry 重试，/quit 退出。')
@@ -219,7 +245,10 @@ async def run(args):
                 print(decision.user_message[len(emitted):])
             else:
                 ui.reply('\n校验后的回复：\n' + decision.user_message)
-            ui.note(f'{"研究探索" if state.workflow.value == "explore" else "方案审查"} · 第 {state.turn_count} 轮 · 已保存')
+            if plan:
+                ui.note('方案草稿已生成。请阅读后输入 /save 确认保存为 PLAN.md；需要修改时可继续补充。')
+            else:
+                ui.note(f'{"研究探索" if state.workflow.value == "explore" else "方案审查"} · 第 {state.turn_count} 轮 · 已保存')
             if args.command == 'review':
                 break
             text = None

@@ -34,9 +34,8 @@ header{height:80px;display:flex;align-items:center;justify-content:space-between
 .bar{height:40px;background:#1a253b;display:flex;align-items:center;padding:0 18px;gap:8px;color:#aab6ce;font-size:13px}
 i{width:10px;height:10px;border-radius:50%;background:#fa6c75}i:nth-child(2){background:#f6c86b}i:nth-child(3){background:#6bd3a1}
 #terminal{padding:16px 18px 12px}footer{padding-top:16px;color:#9aa9c6;font-size:15px}
-</style><header><div><h1>ProposalCritic</h1><small>本地方案 · 多轮讨论 · 终端与 Web</small></div><div id="stage">01 / 启动 Agent</div></header>
-<div class="card"><div class="bar"><i></i><i></i><i></i><span style="margin-left:12px">真实终端 · DeepSeek API</span></div><div id="terminal"></div></div>
-<footer>真实操作与模型回复 · 用户输入为演示场景 · 完整记录随视频保留</footer>
+</style><header><div><h1>ProposalCritic</h1></div><div id="stage">启动 Agent</div></header>
+<div class="card"><div class="bar"><i></i><i></i><i></i><span style="margin-left:12px">DeepSeek API</span></div><div id="terminal"></div></div>
 <script src="/xterm.js"></script><script>
 const term = new Terminal({cols:116,rows:34,fontSize:18,lineHeight:1.15,fontFamily:'"DejaVu Sans Mono", "Noto Sans Mono CJK SC", monospace',cursorBlink:true,scrollback:10000,theme:{background:'#121a2b',foreground:'#e1e8f5',cyan:'#70d8e0',brightCyan:'#9ce5eb',green:'#82d6b1'}});
 term.open(document.getElementById('terminal'));

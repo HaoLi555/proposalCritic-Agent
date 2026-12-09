@@ -1,15 +1,17 @@
 # ProposalCritic 实录演示
 
-录制日期：2026-12-09。成片为约 2 分 30 秒的无声中文字幕 MP4，1440 × 1080，H.264，约 5.8 MB。
+素材录制于 2026-12-09，最终剪辑更新于 2026-12-10。最新成片为精确 3 分钟的无声中文字幕 MP4，1440 × 1080，H.264，约 5.3 MB。使用当前七页 HTML，包含项目介绍、原始方案、终端与网页多轮讨论、确认保存 PLAN.md 和发布总结。
 
 ## 成片与记录
 
-- [剪辑版 MP4](ProposalCritic-demo.mp4)
-- [三轮完整文字对话](take-04/TRANSCRIPT.md)
-- [最终会话 JSON](take-04/session.json)
-- [第一段原始录屏](take-03/raw.webm)、[恢复会话后的补录](take-04/raw.webm)
-- [剪辑区间与倍速](edit-plan.json)、[成片时间轴](timeline.json)
-- [被读取的本地方案](workspace/proposal.md)
+- [最终视频 MP4](ProposalCritic-final.mp4)、[字幕 SRT](ProposalCritic-final.srt)
+- [上一版发布视频](ProposalCritic-release.mp4) 保留供比对。
+- [七页 HTML 介绍入口](presentation/01-intro.html)、[课程要求对应说明](presentation/README.md)
+- [五轮完整文字对话](take-06/TRANSCRIPT.md)、[最终会话 JSON](take-06/session.json)
+- [原始本地方案](workspace/proposal.md)、[确认保存的交接方案](workspace/PLAN.md)
+- [最终版剪辑配置](final-plan.json)、[成片时间轴](final-timeline.json)
+- 原始录屏：[第一、二轮](take-03/raw.webm)、[第三轮网页讨论](take-04/raw.webm)、[第四轮](take-05/raw.webm)、[第五轮与保存](take-06/raw.webm)
+- [旧版演示 MP4](ProposalCritic-demo.mp4) 保留供比对。
 
 视频及原始录屏保存在本机，已加入 Git 忽略规则，未发布到远程。上述媒体链接在保留本地录制产物时有效。
 
@@ -20,9 +22,12 @@
 3. 第二轮：用户确认 PostgreSQL 排他约束，同时明确测试未执行；Agent 保持“待验证”，继续讨论维护与预约的跨表冲突。
 4. 输入 `/web`，在服务器的无头 Chromium 中实际打开 Streamlit，恢复同一会话和问题清单。
 5. 第三轮：从网页提交统一占用表、管理员确认和事务 outbox 的设计；Agent 继续追问确认列表过期带来的并发问题。
-6. 返回终端，重新载入网页保存的会话，`/issues` 显示更新后的问题状态，然后退出。
+6. 返回终端，重新载入网页保存的会话，`/issues` 显示更新后的问题状态。
+7. 继续两轮讨论，确认所有相关写入口的加锁规则、冲突处理与权限；验收测试仍标记待验证。
+8. `/plan` 生成交接草稿，用户通过 `/save` 确认后写入工作目录中的 `PLAN.md`。可通过 `/continue` 重新打开已结束的讨论。
+9. 结尾展示实际落盘的设计、实施任务、验收清单及未关闭问题。
 
-会话 ID：`a9048fef02e241f4a3f1142ee1a30bd5`，最终保存三轮，仍可继续讨论。
+会话 ID：`a9048fef02e241f4a3f1142ee1a30bd5`，最终保存五轮，以及对应的交接草稿。
 
 用户输入是为演示构造的方案和回答；回复实际调用配置中的 `DeepSeek-V4-Flash-0731`，未用 DemoBackend，也未重写模型回复。录制期间没有执行方案里的数据库迁移或验收测试。
 
@@ -30,16 +35,19 @@
 
 终端画面是 xterm.js 连接真实 PTY，装饰边框不属于产品本身；PTY 内运行的是已安装的命令行程序。网页画面是 Playwright 打开的真实 Streamlit 页面。服务器不需要物理显示器或桌面，现有无头 Chromium 足以打开网页并录像，本次没有使用 Xvfb。
 
-第一段录制进程在网页第三轮尚未保存时退出，前两轮和网页画面已保留；随后从同一个 SQLite 会话恢复并补录第三轮。成片明确标注了补录切换，没有将它包装成一次不中断的运行。
+录屏素材跨多次录制拼接：第一段录制中断后恢复了同一会话，随后补充第四、五轮及保存流程。发布版按任务顺序剪辑，不显示“补录说明”等制作过程字幕，也不显示终端上方的旧副标题和“真实终端”标签，保留 DeepSeek API 说明。原始录屏与时间轴可供核对。
 
-真实轮次用时约为 110 秒、100 秒、146 秒。剪掉操作间的空白停留，对等待片段使用 18 / 16 / 24 倍速，部分流式输出使用 2 倍速；字幕逐段标明倍速。没有配音或背景音乐。所有剪辑区间保存在 `edit-plan.json`，原始记录可供核对。
+最终版先展示四页项目介绍，再展示原始方案和交互，最后展示保存结果与项目总结。每页均有独立讲解字幕；开头使用用户指定的欢迎词。HTML 截图采用统一的 1440 × 1000 画布，视频底部增加 80 像素字幕区。截图时仅隐藏第 3、5 页原有底部字幕，避免与视频讲解字幕重复，HTML 文件本身不变。示例部分直接复制上一版的 16 个剪辑片段（共 108.52 秒），未重新编码或修改其中的交互。模型等待和重复停留已裁剪，一处流式输出为 3 倍速并标注；完整回复仍保存在文字记录中。页面删除了装饰口号，所有 HTML 中的间隔点已替换为空格。
 
 ## 重剪和重新录制
 
 重剪现有素材（需要 FFmpeg 与 Noto CJK 字体）：
 
 ```bash
-python scripts/edit_demo.py examples/video/edit-plan.json
+python scripts/build_presentation.py
+# final-plan.json 使用 narrated-slides/ 下的定稿截图
+# 以及 release-clips/ 下保留的原示例片段
+python scripts/edit_demo.py examples/video/final-plan.json
 ```
 
 重新录制需要额外的录制环境，不影响 Agent 的产品依赖：

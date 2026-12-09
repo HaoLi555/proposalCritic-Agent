@@ -118,6 +118,10 @@ class TurnRecord(BaseModel):
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
 
+class PlanDraft(BaseModel):
+    user_message: str = Field(min_length=1, description='完整可交接的中文 Markdown 方案；只整合用户已确认的选择，保留未验证与待确认项')
+
+
 class ProposalState(BaseModel):
     session_id: str = Field(default_factory=lambda: uuid4().hex)
     proposal: str
@@ -131,6 +135,8 @@ class ProposalState(BaseModel):
     papers: list[Paper] = Field(default_factory=list)
     searches: list[SearchRecord] = Field(default_factory=list)
     local_files: dict[str, str] = Field(default_factory=dict)
+    plan_markdown: str = ''
+    plan_source_turn: int | None = None
 
     def problem_map(self) -> dict[str, Problem]:
         return {problem.id: problem for problem in self.problems}

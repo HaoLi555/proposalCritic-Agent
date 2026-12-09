@@ -1,0 +1,72 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ProposalCritic 典型场景 构造方案</title><style>
+*{box-sizing:border-box}html,body{margin:0;width:1440px;min-height:1000px;background:#0b1020;color:#edf2fa;font-family:"Noto Sans CJK SC",sans-serif}
+body{padding:58px 78px}header{display:flex;justify-content:space-between;color:#8394b3;font-size:16px;letter-spacing:1px}header a{color:inherit;text-decoration:none}
+main{margin-top:64px}h1{font-size:76px;letter-spacing:-3px;line-height:1.12;margin:0 0 26px}h2{font-size:49px;line-height:1.3;margin:0 0 38px;font-weight:650}h3{font-size:27px;margin:0 0 14px}p{font-size:24px;line-height:1.75;margin:14px 0;color:#aebed4}.accent{color:#77dfcf}.eyebrow{color:#77dfcf;font-size:18px;letter-spacing:3px;margin-bottom:22px}.lead{font-size:35px;color:#edf2fa;line-height:1.6}.grid{display:grid;grid-template-columns:1fr 1fr;gap:36px}.thirds{display:grid;grid-template-columns:1fr 1fr 1fr;gap:26px}.card{padding:30px;border:1px solid #293951;border-radius:18px;background:#131d30}.card p{font-size:21px}.number{font-family:monospace;font-size:54px;color:#77dfcf}.rule{border-top:1px solid #293951;padding:25px 0;display:grid;grid-template-columns:240px 1fr;gap:32px}.rule p{font-size:22px;margin:0}.rule strong{font-size:25px}.tag{display:inline-block;border:1px solid #3e675e;color:#9ce4d7;border-radius:24px;padding:8px 19px;font-size:18px;margin:14px 8px 0 0}.flow{display:flex;align-items:center;gap:14px;margin:40px 0}.node{background:#18273b;border:1px solid #2b4257;border-radius:14px;padding:25px 20px;font-size:24px;flex:1;text-align:center}.arrow{color:#77dfcf;font-size:28px}.note{font-size:19px;color:#8192ae}.quote{border-left:3px solid #77dfcf;padding:15px 26px;margin-top:35px}.quote p{font-size:28px;color:#dce8f7}footer{position:fixed;left:78px;right:78px;bottom:35px;display:flex;justify-content:space-between;color:#6c809e;font-size:15px}.document{font-size:19px;line-height:1.75;white-space:pre-wrap;columns:2;column-gap:48px;color:#d5e0ef;max-height:730px;overflow:hidden;margin-top:28px}.document b{color:#77dfcf}.dochead{display:flex;justify-content:space-between;align-items:center}.path{font-family:monospace;color:#77dfcf;font-size:18px}.plan-grid{display:grid;grid-template-columns:340px 1fr;gap:36px;margin-top:24px}.plan-view{white-space:pre-wrap;font-size:19px;line-height:1.65;color:#d5e0ef;height:675px;overflow:auto;padding:28px;border:1px solid #2b4257;border-radius:16px;background:#131d30}.small{font-size:20px!important}
+
+.subtitle{position:fixed;left:78px;right:78px;bottom:65px;text-align:center;font-size:24px;line-height:1.6;color:#edf2fa;padding:12px 20px;border-top:1px solid #293951;background:#0b1020}
+.document{max-height:620px}.plan-view{height:600px}
+.agent-flow{display:block;width:100%;height:280px;margin:0 0 24px}
+.feature-list{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.feature-list .card{padding:23px}.feature-list h3{font-size:24px}.feature-list p{font-size:19px;line-height:1.65;margin:0}
+html,body{width:100%;height:100%;min-height:0;overflow:hidden}
+body{padding:0}
+.slide{position:absolute;top:0;left:50%;width:1440px;height:1000px;padding:58px 78px;transform:translateX(-50%) scale(var(--slide-scale,1));transform-origin:top center}
+.slide footer,.slide .subtitle{position:absolute}
+main{margin-top:52px}
+.eyebrow{font-size:26px;letter-spacing:2px;margin-bottom:20px}
+.intro h1,.closing h1{font-size:88px}
+.intro .lead,.closing .lead{font-size:38px}
+.intro-copy{margin-top:32px;font-size:27px;line-height:1.7}
+.intro-loop{display:block;width:100%;height:320px;margin-top:28px}
+.users .card{padding:36px;min-height:330px}
+.users .card h3{font-size:30px;margin-top:12px}
+.users .card p{font-size:24px;line-height:1.9}
+.users .quote{margin-top:32px;padding:18px 28px;background:#131d30;border-radius:0 14px 14px 0}
+.ethics .rule{padding:32px 0}
+.features .agent-flow{height:310px;margin-bottom:32px}
+.features .feature-list .card{padding:28px;min-height:200px}
+.features .feature-list p{font-size:21px;line-height:1.75}
+.proposal .document{padding:24px 30px;border:1px solid #293951;border-radius:16px;background:#131d30;max-height:600px;font-size:18px}
+.proposal .note{font-size:24px}
+.plan .plan-grid{grid-template-columns:310px 1fr;gap:32px;margin-top:34px}
+.plan .plan-view{height:660px;margin:0;font-size:20px}
+.handoff-list{display:grid;gap:20px;margin-top:26px}
+.handoff-item{border-bottom:1px solid #293951;padding-bottom:20px}
+.handoff-item strong{display:block;font-size:25px;font-weight:500}
+.handoff-item p{font-size:20px;line-height:1.65;margin:8px 0 0}
+.closing{padding-top:20px;text-align:center}
+.closing h1{font-size:92px;margin-bottom:22px}
+.closing .lead{font-size:40px}
+.closing .thirds{margin-top:52px;gap:28px}
+.closing .card{padding:32px;min-height:210px}
+.closing .card h3{font-size:29px}
+.closing .card p{font-size:24px;line-height:1.8}
+.closing .handoff{margin:36px auto 0;padding:24px 0;border-top:1px solid #293951;display:flex;align-items:center;justify-content:center;gap:44px;font-size:27px;color:#aebed4}
+</style></head><body class="page-proposal"><div class="slide">
+<header><a href="01-intro.html">ProposalCritic</a></header>
+<main class="proposal"><div class="dochead"><h2 style="font-size:43px;margin:0">示例：共享设备预约</h2><span class="path">proposal.md</span></div><p class="note">用户输入原始方案设计，与 Agent 进行讨论</p><div class="document"># 校园共享实验设备预约系统
+
+## 目标与范围
+
+实验室约有 30 台共享设备、200 名学生。系统需要避免重叠预约，支持取消和维护时段，并能解释预约失败的原因。第一版只做校内账号登录、设备预约、取消和管理员维护，不做支付或跨校共享。
+
+## 数据与接口
+
+使用 FastAPI 和 PostgreSQL。预约保存设备、申请人、开始时间、结束时间以及 active / cancelled 状态。时间统一保存为 UTC，页面按北京时间显示；时间段采用左闭右开规则，允许上一条结束时刻等于下一条开始时刻。
+
+POST /reservations 在事务中查询有效预约，若没有重叠就插入新记录。当前没有数据库排他约束，也没有说明事务隔离级别。用户只能取消自己的预约，管理员可以停用设备并创建维护时段。
+
+## 维护与通知
+
+维护时段目前计划存放在单独的 maintenance 表中。创建维护后停止接受该时段的新预约；对已有预约给用户发送站内通知，让用户重新选择时间。还没有确定已有预约应当保留、取消还是转为待调整。
+
+## 验收计划
+
+用 50 个并发请求预约同一设备的同一时段，要求至多一条有效预约。补测取消后重约、相邻时段、跨午夜预约和维护插入。管理员与学生账号分别验证权限。测试尚未执行，以上都是计划，不是已经取得的结果。
+
+希望先讨论最影响正确性的设计问题，再完善异常处理和验收方案。
+</div></main><div class="subtitle" aria-label="本页字幕">接下来，以一份构造的共享设备预约方案为例，展示读取本地文件后的多轮讨论。</div><footer><span></span><span>05 / 07</span></footer>
+</div><script>
+function fitSlide(){document.documentElement.style.setProperty('--slide-scale',Math.min(document.documentElement.clientWidth/1440,document.documentElement.clientHeight/1000,1));}
+fitSlide();window.addEventListener('resize',fitSlide);
+const pages=['01-intro.html','02-users.html','03-ethics.html','04-features.html','05-proposal.html','06-plan.html','07-closing.html'];document.addEventListener('keydown',e=>{let n=pages.indexOf(location.pathname.split('/').pop());if(e.key==='ArrowRight')location.href=pages[Math.min(n+1,pages.length-1)];if(e.key==='ArrowLeft')location.href=pages[Math.max(n-1,0)];});</script></body></html>

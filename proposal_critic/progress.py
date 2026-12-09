@@ -50,10 +50,12 @@ def message_preview(buffer):
     return ''
 
 
-async def run_turn(critic, state, text, notify, *, finalize=False, timeout=None):
+async def run_turn(critic, state, text, notify, *, finalize=False, timeout=None, plan=False):
     started = time.monotonic()
     timeout = timeout if timeout is not None else float(os.getenv('PROPOSAL_CRITIC_TIMEOUT', '300'))
     status = '正在准备最终分析' if finalize else '正在读取方案和讨论记录'
+    if plan:
+        status = '正在准备可交接的方案草稿'
     preview = ''
     def emit(kind, value):
         nonlocal status, preview
@@ -67,7 +69,7 @@ async def run_turn(critic, state, text, notify, *, finalize=False, timeout=None)
     task = None
     try:
         emit('status', status)
-        task = asyncio.create_task(critic.step(state, text, finalize=finalize))
+        task = asyncio.create_task(critic.prepare_plan(state) if plan else critic.step(state, text, finalize=finalize))
         while True:
             remaining = timeout - (time.monotonic() - started)
             if remaining <= 0:

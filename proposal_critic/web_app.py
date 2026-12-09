@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import os
+import hashlib
 from pathlib import Path
 
 import streamlit as st
@@ -12,6 +13,7 @@ from proposal_critic.storage import SQLiteStore
 from proposal_critic.progress import run_turn
 from proposal_critic.config import database_path, workspace_path
 from proposal_critic.local_files import LocalFiles
+from proposal_critic.plan import save_plan
 
 
 st.set_page_config(page_title="ProposalCritic", page_icon="🔎", layout="wide")
@@ -41,7 +43,7 @@ except Exception as exc:
     st.error(f"无法初始化：{exc}")
     st.stop()
 
-def review_with_progress(state, text, *, finalize=False):
+def review_with_progress(state, text, *, finalize=False, plan=False):
     status = st.status('正在准备审查', expanded=True)
     timer = status.empty()
     draft = st.empty()
@@ -51,7 +53,7 @@ def review_with_progress(state, text, *, finalize=False):
             draft.markdown(preview + '\n\n*正在生成，尚未完成校验与保存…*')
     async def execute():
         try:
-            return await run_turn(critic, state, text, update, finalize=finalize)
+            return await run_turn(critic, state, text, update, finalize=finalize, plan=plan)
         finally:
             client = getattr(critic.backend, 'client', None)
             if client:
@@ -118,6 +120,25 @@ else:
                 st.markdown(turn.decision.user_message)
         st.download_button("导出审查记录", state.model_dump_json(indent=2),
                            file_name="review.json", mime="application/json")
+        if st.button('生成 PLAN.md 草稿'):
+            try:
+                review_with_progress(state, '', plan=True)
+                st.session_state.critic_state = state
+                st.rerun()
+            except Exception:
+                st.error('草稿生成失败，请重试。原会话保留，未写入本地方案文件。')
+        if state.plan_markdown and state.plan_source_turn == state.turn_count:
+            with st.expander('预览交接方案', expanded=True):
+                st.markdown(state.plan_markdown)
+            filename = st.text_input('保存文件名', value='PLAN.md')
+            draft_key = hashlib.sha256(state.plan_markdown.encode()).hexdigest()[:16]
+            confirmed = st.checkbox('我已阅读草稿，确认保存为待实施、待验证的方案', key=f'plan_confirm_{draft_key}')
+            if st.button('确认并保存方案', disabled=not confirmed):
+                try:
+                    path = save_plan(state, workspace_path(), filename)
+                    st.success(f'已保存：{path}')
+                except (OSError, ValueError) as exc:
+                    st.error(str(exc))
         if not state.finished:
             if st.button("结束讨论并生成最终分析"):
                 try:
@@ -136,7 +157,14 @@ else:
                 except Exception as exc:
                     st.error(str(exc))
         else:
-            st.success("本阶段审查已结束。你可以查看右侧问题状态，或开始新会话。")
+            st.success("本阶段审查已结束。可以生成交接方案，或继续修改。")
+            if st.button('继续修改方案'):
+                try:
+                    critic.reopen(state)
+                    st.session_state.critic_state = state
+                    st.rerun()
+                except ValueError as exc:
+                    st.error(str(exc))
 
         with st.expander("原始方案"):
             st.write(state.proposal)

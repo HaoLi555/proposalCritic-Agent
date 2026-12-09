@@ -1,0 +1,175 @@
+{
+  "source": "take-03/raw.webm",
+  "output": "ProposalCritic-release.mp4",
+  "clips_dir": "release-clips",
+  "timeline": "release-timeline.json",
+  "clips": [
+    {
+      "source": "presentation/01-intro.png",
+      "still": true,
+      "start": 0,
+      "end": 8,
+      "caption": ""
+    },
+    {
+      "source": "presentation/02-users.png",
+      "still": true,
+      "start": 0,
+      "end": 11,
+      "caption": ""
+    },
+    {
+      "source": "presentation/03-ethics.png",
+      "still": true,
+      "start": 0,
+      "end": 14,
+      "caption": ""
+    },
+    {
+      "source": "presentation/04-features.png",
+      "still": true,
+      "start": 0,
+      "end": 12,
+      "caption": ""
+    },
+    {
+      "source": "presentation/05-proposal.png",
+      "still": true,
+      "start": 0,
+      "end": 12,
+      "caption": ""
+    },
+    {
+      "source": "take-03/raw.webm",
+      "start": 2,
+      "end": 5,
+      "caption": "启动 ProposalCritic",
+      "clean_terminal": true,
+      "speed": 1
+    },
+    {
+      "source": "take-03/raw.webm",
+      "start": 85.7,
+      "end": 90.7,
+      "caption": "读取工作目录中的 proposal.md",
+      "clean_terminal": true,
+      "speed": 1
+    },
+    {
+      "source": "take-03/raw.webm",
+      "start": 183.8,
+      "end": 196.2,
+      "caption": "第一轮：定位并发预约的关键风险",
+      "clean_terminal": true,
+      "speed": 3
+    },
+    {
+      "source": "take-03/raw.webm",
+      "start": 196.2,
+      "end": 206.2,
+      "caption": "不仅指出问题，还说明影响和可选修订",
+      "clean_terminal": true,
+      "speed": 1
+    },
+    {
+      "source": "take-03/raw.webm",
+      "start": 457.7,
+      "end": 464.7,
+      "caption": "用户确认约束设计，明确测试尚未执行",
+      "clean_terminal": true,
+      "speed": 1
+    },
+    {
+      "source": "take-03/raw.webm",
+      "start": 557.8,
+      "end": 565.8,
+      "caption": "继续追问维护冲突；已明确的设计仍待验证",
+      "clean_terminal": true,
+      "speed": 1
+    },
+    {
+      "source": "take-03/raw.webm",
+      "start": 566.4,
+      "end": 571.4,
+      "caption": "/web 打开网页，接续同一段讨论",
+      "clean_terminal": true,
+      "speed": 1
+    },
+    {
+      "source": "take-03/raw.webm",
+      "start": 572.3,
+      "end": 578.3,
+      "caption": "问题状态与讨论记录随会话保留",
+      "clean_terminal": false,
+      "speed": 1
+    },
+    {
+      "source": "take-04/raw.webm",
+      "start": 12,
+      "end": 18,
+      "caption": "用户补充：维护取消须确认，通知通过 outbox 重试",
+      "clean_terminal": false,
+      "speed": 1
+    },
+    {
+      "source": "take-04/raw.webm",
+      "start": 164.1,
+      "end": 175.1,
+      "caption": "确认范围变化时，不能静默取消新的预约",
+      "clean_terminal": false,
+      "speed": 1
+    },
+    {
+      "source": "take-04/raw.webm",
+      "start": 180.3,
+      "end": 185.3,
+      "caption": "回到终端，问题清单保持同步",
+      "clean_terminal": true,
+      "speed": 1
+    },
+    {
+      "source": "take-06/raw.webm",
+      "start": 5.7,
+      "end": 13.7,
+      "caption": "用户确定锁、冲突处理与权限规则"
+    },
+    {
+      "source": "take-06/raw.webm",
+      "start": 61.9,
+      "end": 67.7,
+      "caption": "关键选择已确认，实施与测试仍须完成"
+    },
+    {
+      "source": "take-06/raw.webm",
+      "start": 67.8,
+      "end": 72.8,
+      "caption": "/plan 根据讨论生成交接方案草稿"
+    },
+    {
+      "source": "take-06/raw.webm",
+      "start": 155.9,
+      "end": 164.7,
+      "caption": "预览方案，保留验收任务与未关闭问题"
+    },
+    {
+      "source": "take-06/raw.webm",
+      "start": 164.8,
+      "end": 175.6,
+      "caption": "/save 确认保存，工作目录生成 PLAN.md"
+    },
+    {
+      "source": "presentation/06-plan.png",
+      "still": true,
+      "start": 0,
+      "end": 8,
+      "caption": ""
+    },
+    {
+      "source": "presentation/06-plan-tasks.png",
+      "still": true,
+      "start": 0,
+      "end": 6.4667,
+      "caption": ""
+    }
+  ]
+}

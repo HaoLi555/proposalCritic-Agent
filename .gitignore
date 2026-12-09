@@ -10,3 +10,5 @@ dist/
 .venv/
 examples/video/take-*/
 examples/video/*.mp4
+examples/video/release-clips/
+examples/video/final-clips/
