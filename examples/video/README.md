@@ -1,17 +1,18 @@
 # ProposalCritic 实录演示
 
-素材录制于 2026-12-09，最终剪辑更新于 2026-12-10。最新成片为精确 3 分钟的无声中文字幕 MP4，1440 × 1080，H.264，约 5.3 MB。使用当前七页 HTML，包含项目介绍、原始方案、终端与网页多轮讨论、确认保存 PLAN.md 和发布总结。
+素材录制于 2026-12-09，最终剪辑更新于 2026-12-10。最新成片为 3 分 10 秒的无声中文字幕 MP4，1440 × 1080，H.264，约 5.8 MB。使用当前九页 HTML，包含项目介绍、原始方案、终端与网页多轮讨论、确认保存 PLAN.md 和发布总结。
 
-当前 HTML 已按评分要求扩展为九页；本页链接的最终视频仍为此前的七页版本，此次未重剪。
+九页版已补充项目价值与项目亮点的讲解字幕，原示例交互片段完整复用；开头保留指定欢迎词，所有 HTML 页面均有字幕。
 
 ## 成片与记录
 
-- [最终视频 MP4](ProposalCritic-final.mp4)、[字幕 SRT](ProposalCritic-final.srt)
+- [最新九页版视频 MP4](ProposalCritic-nine-pages.mp4)、[字幕 SRT](ProposalCritic-nine-pages.srt)
+- [此前七页版视频](ProposalCritic-final.mp4)、[七页版字幕](ProposalCritic-final.srt)
 - [上一版发布视频](ProposalCritic-release.mp4) 保留供比对。
 - [HTML 介绍入口](presentation/01-intro.html)、[课程要求对应说明](presentation/README.md)
 - [五轮完整文字对话](take-06/TRANSCRIPT.md)、[最终会话 JSON](take-06/session.json)
 - [原始本地方案](workspace/proposal.md)、[确认保存的交接方案](workspace/PLAN.md)
-- [最终版剪辑配置](final-plan.json)、[成片时间轴](final-timeline.json)
+- [九页版剪辑配置](nine-page-plan.json)、[成片时间轴](nine-page-timeline.json)
 - 原始录屏：[第一、二轮](take-03/raw.webm)、[第三轮网页讨论](take-04/raw.webm)、[第四轮](take-05/raw.webm)、[第五轮与保存](take-06/raw.webm)
 - [旧版演示 MP4](ProposalCritic-demo.mp4) 保留供比对。
 
@@ -39,7 +40,7 @@
 
 录屏素材跨多次录制拼接：第一段录制中断后恢复了同一会话，随后补充第四、五轮及保存流程。发布版按任务顺序剪辑，不显示“补录说明”等制作过程字幕，也不显示终端上方的旧副标题和“真实终端”标签，保留 DeepSeek API 说明。原始录屏与时间轴可供核对。
 
-最终版先展示四页项目介绍，再展示原始方案和交互，最后展示保存结果与项目总结。每页均有独立讲解字幕；开头使用用户指定的欢迎词。HTML 截图采用统一的 1440 × 1000 画布，视频底部增加 80 像素字幕区。截图时仅隐藏第 3、5 页原有底部字幕，避免与视频讲解字幕重复，HTML 文件本身不变。示例部分直接复制上一版的 16 个剪辑片段（共 108.52 秒），未重新编码或修改其中的交互。模型等待和重复停留已裁剪，一处流式输出为 3 倍速并标注；完整回复仍保存在文字记录中。页面删除了装饰口号，所有 HTML 中的间隔点已替换为空格。
+九页版先展示六页项目介绍，再展示原始方案和交互，最后展示保存结果与项目总结。每页均有独立讲解字幕；开头使用用户指定的欢迎词。HTML 截图采用统一的 1440 × 1000 画布，视频底部增加 80 像素字幕区。截图时仅隐藏伦理设计页与原始方案页原有底部字幕，避免与视频讲解字幕重复，HTML 文件本身不变。示例部分直接复制上一版的 16 个剪辑片段（共 108.52 秒），未重新编码或修改其中的交互。模型等待和重复停留已裁剪，一处流式输出为 3 倍速并标注；完整回复仍保存在文字记录中。页面删除了装饰口号，所有 HTML 中的间隔点已替换为空格。
 
 ## 重剪和重新录制
 
@@ -47,9 +48,9 @@
 
 ```bash
 python scripts/build_presentation.py
-# final-plan.json 使用 narrated-slides/ 下的定稿截图
+# nine-page-plan.json 使用 nine-page-slides/ 下的定稿截图
 # 以及 release-clips/ 下保留的原示例片段
-python scripts/edit_demo.py examples/video/final-plan.json
+python scripts/edit_demo.py examples/video/nine-page-plan.json
 ```
 
 重新录制需要额外的录制环境，不影响 Agent 的产品依赖：

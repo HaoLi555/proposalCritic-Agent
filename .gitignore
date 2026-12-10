@@ -9,3 +9,4 @@ build/
 dist/
 .venv/
 examples/video/
+examples/video/nine-page-clips/

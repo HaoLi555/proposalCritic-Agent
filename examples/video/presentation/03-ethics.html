@@ -71,7 +71,6 @@ main{margin-top:52px}
 <tr><td>迎合与无依据判断</td><td>质疑需说明原文、影响和解决条件；<br>记录状态，不以挑错数量为目标。</td><td>第 2 轮确认并发设计后，P1 仍为<br>“待验证”，没有被当作测试通过。</td></tr>
 <tr><td>越过用户做决定</td><td>用户确认取舍；/plan 只生成草稿，<br>/save 才落盘。拒绝覆盖与过期草稿。</td><td>演示中由用户确认后保存 PLAN.md；<br>测试中未确认的网页保存被禁用，<br>已有文件与过期草稿被拒绝保存。</td></tr>
 <tr><td>隐私与文件越界</td><td>读取限定工作目录；拦截隐藏文件、<br>常见凭据文件和指向目录外的链接。</td><td>边界测试中，目录外路径、外链、<br>.env 与 config.json 均被拒绝读取。</td></tr></tbody></table>
-<p class="note">数据去向：读取的正文会发给配置的模型，界面明确提示；文件拦截不等于正文自动脱敏。<br>以上为现有案例与程序边界测试结果，尚未量化验证幻觉或迎合的降低幅度。</p></main><div class="subtitle" aria-label="本页字幕">把伦理要求落实为问题记录、人工确认和程序限制，并通过会话结果与边界测试检查。</div><footer><span></span><span>04 / 09</span></footer>
 </div><script>
 function fitSlide(){document.documentElement.style.setProperty('--slide-scale',Math.min(document.documentElement.clientWidth/1440,document.documentElement.clientHeight/1000,1));}
 fitSlide();window.addEventListener('resize',fitSlide);
