@@ -2,8 +2,6 @@
 
 一个可以读取本地方案、检索相关文献并与你多轮讨论的命令行 Agent。只有一句研究方向时先帮助形成草案，方案明确后再审查设计、证据和验证方法。输入 `/web` 可切换到网页继续同一会话。
 
-技术栈：Python、OpenAI Agents SDK、Markdown Skills、SQLite、Rich / prompt-toolkit、Streamlit。不需要训练模型、向量数据库或额外的检索 API Key。工作方案见 [IDEA.md](IDEA.md)。
-
 ## 安装
 
 需要 Python 3.11 或更新版本。获取包含此版本的仓库代码后，推荐通过 pipx 安装为独立命令：

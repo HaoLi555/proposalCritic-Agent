@@ -2,11 +2,13 @@
 
 素材录制于 2026-12-09，最终剪辑更新于 2026-12-10。最新成片为精确 3 分钟的无声中文字幕 MP4，1440 × 1080，H.264，约 5.3 MB。使用当前七页 HTML，包含项目介绍、原始方案、终端与网页多轮讨论、确认保存 PLAN.md 和发布总结。
 
+当前 HTML 已按评分要求扩展为九页；本页链接的最终视频仍为此前的七页版本，此次未重剪。
+
 ## 成片与记录
 
 - [最终视频 MP4](ProposalCritic-final.mp4)、[字幕 SRT](ProposalCritic-final.srt)
 - [上一版发布视频](ProposalCritic-release.mp4) 保留供比对。
-- [七页 HTML 介绍入口](presentation/01-intro.html)、[课程要求对应说明](presentation/README.md)
+- [HTML 介绍入口](presentation/01-intro.html)、[课程要求对应说明](presentation/README.md)
 - [五轮完整文字对话](take-06/TRANSCRIPT.md)、[最终会话 JSON](take-06/session.json)
 - [原始本地方案](workspace/proposal.md)、[确认保存的交接方案](workspace/PLAN.md)
 - [最终版剪辑配置](final-plan.json)、[成片时间轴](final-timeline.json)

@@ -42,6 +42,27 @@ main{margin-top:52px}
 .closing .card h3{font-size:29px}
 .closing .card p{font-size:24px;line-height:1.8}
 .closing .handoff{margin:36px auto 0;padding:24px 0;border-top:1px solid #293951;display:flex;align-items:center;justify-content:center;gap:44px;font-size:27px;color:#aebed4}
+.users .card{min-height:360px;padding:30px}
+.users .card p{font-size:23px;line-height:1.7}
+.users .card .consequence{border-top:1px solid #293951;padding-top:16px;font-size:21px;color:#77dfcf}
+.users .quote p{font-size:25px}
+.comparison,.ethics-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:23px;line-height:1.65}
+.comparison th,.ethics-table th{text-align:left;font-weight:500;color:#77dfcf;padding:16px 22px;background:#18273b}
+.comparison td,.ethics-table td{padding:24px 22px;vertical-align:top;border-bottom:1px solid #293951;background:#111a2c;color:#c4d0e2;overflow-wrap:anywhere}
+.comparison td:first-child,.ethics-table td:first-child{color:#edf2fa;font-weight:500}
+.value-callout{display:flex;gap:26px;align-items:center;margin-top:32px;border-left:3px solid #77dfcf;padding:18px 26px;background:#131d30}
+.value-callout strong{font-size:27px;white-space:nowrap}.value-callout p{font-size:24px;margin:0}
+.ethics-table{font-size:21px;line-height:1.7}.ethics-table td{padding:20px}
+.ethics .note{margin-top:20px;font-size:19px;line-height:1.7}
+.case-strip{border:1px solid #293951;border-radius:16px;padding:24px;background:#131d30}
+.case-label{font-size:21px;color:#77dfcf;margin-bottom:16px}
+.case-steps{display:grid;grid-template-columns:1fr 36px 1fr 36px 1fr;gap:12px;align-items:start}
+.case-step h3{font-size:27px}.case-step p{font-size:23px;line-height:1.75;margin:0}
+.case-steps .arrow{padding-top:60px;text-align:center}
+.case-benefit{margin:18px 0 0;padding-top:16px;border-top:1px solid #293951;font-size:23px;color:#edf2fa}
+.highlights .grid{gap:26px;margin-top:26px}.highlights .card{padding:26px}
+.highlights .card h3{font-size:26px}.highlights .card p{font-size:22px;line-height:1.7}
+.highlights .note{font-size:18px;margin-top:16px}
 </style></head><body class="page-plan"><div class="slide">
 <header><a href="01-intro.html">ProposalCritic</a></header>
 <main class="plan"><div class="dochead"><h2 style="font-size:43px;margin:0">已保存的实施方案</h2><span class="path">PLAN.md</span></div>
@@ -138,8 +159,8 @@ main{margin-top:52px}
 - **P7   待验证   高**：两处条件未明确：(a) 预约创建入口是否对同一设备行 SELECT ... FOR UPDATE；若不加锁，并发新预约可在确认事务 re-query 之后、维护 insert 之前提交成功，re-query 看不到它，维护 insert 触发排他约束使取消+维护+outbox 整体回滚，管理员得到约束错误而非『集合变化→更新 409』；(b) 确认时（预检 409 与确认事务内）的重叠检查是否同时覆盖已存在维护行，否则两个管理员并发确认重叠维护时，后一个只能到 insert 才被约束拒绝。
   当前记录：用户本轮确认：预约创建、取消、维护确认所有入口先锁定同一设备行再重新查询占用；查询覆盖 active 预约与全部维护行；确认时列表变化返回更新后 409、不自动扩大取消范围。锁覆盖与检查范围两项条件在设计层面澄清，转待验证；并发、权限、通知测试仍未执行。
   验收/解决条件：明确预约创建与维护确认取同一设备行锁且 re-query 在获取锁之后；确认时重叠检查覆盖 active 预约与已存在维护行两类占用；若不加锁，将约束冲突→整体回滚显式映射为更新后 409 流程。补测『re-query 后、insert 前新预约到达』与『两管理员并发确认重叠维护』，断言结果确定。
-</pre></div></main><footer><span></span><span>06 / 07</span></footer>
+</pre></div></main><footer><span></span><span>08 / 09</span></footer>
 </div><script>
 function fitSlide(){document.documentElement.style.setProperty('--slide-scale',Math.min(document.documentElement.clientWidth/1440,document.documentElement.clientHeight/1000,1));}
 fitSlide();window.addEventListener('resize',fitSlide);
-const pages=['01-intro.html','02-users.html','03-ethics.html','04-features.html','05-proposal.html','06-plan.html','07-closing.html'];document.addEventListener('keydown',e=>{let n=pages.indexOf(location.pathname.split('/').pop());if(e.key==='ArrowRight')location.href=pages[Math.min(n+1,pages.length-1)];if(e.key==='ArrowLeft')location.href=pages[Math.max(n-1,0)];});</script></body></html>
+const pages=["01-intro.html", "02-users.html", "02-value.html", "03-ethics.html", "04-features.html", "04-highlights.html", "05-proposal.html", "06-plan.html", "07-closing.html"];document.addEventListener('keydown',e=>{let n=pages.indexOf(location.pathname.split('/').pop());if(e.key==='ArrowRight')location.href=pages[Math.min(n+1,pages.length-1)];if(e.key==='ArrowLeft')location.href=pages[Math.max(n-1,0)];});</script></body></html>

@@ -42,14 +42,37 @@ main{margin-top:52px}
 .closing .card h3{font-size:29px}
 .closing .card p{font-size:24px;line-height:1.8}
 .closing .handoff{margin:36px auto 0;padding:24px 0;border-top:1px solid #293951;display:flex;align-items:center;justify-content:center;gap:44px;font-size:27px;color:#aebed4}
+.users .card{min-height:360px;padding:30px}
+.users .card p{font-size:23px;line-height:1.7}
+.users .card .consequence{border-top:1px solid #293951;padding-top:16px;font-size:21px;color:#77dfcf}
+.users .quote p{font-size:25px}
+.comparison,.ethics-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:23px;line-height:1.65}
+.comparison th,.ethics-table th{text-align:left;font-weight:500;color:#77dfcf;padding:16px 22px;background:#18273b}
+.comparison td,.ethics-table td{padding:24px 22px;vertical-align:top;border-bottom:1px solid #293951;background:#111a2c;color:#c4d0e2;overflow-wrap:anywhere}
+.comparison td:first-child,.ethics-table td:first-child{color:#edf2fa;font-weight:500}
+.value-callout{display:flex;gap:26px;align-items:center;margin-top:32px;border-left:3px solid #77dfcf;padding:18px 26px;background:#131d30}
+.value-callout strong{font-size:27px;white-space:nowrap}.value-callout p{font-size:24px;margin:0}
+.ethics-table{font-size:21px;line-height:1.7}.ethics-table td{padding:20px}
+.ethics .note{margin-top:20px;font-size:19px;line-height:1.7}
+.case-strip{border:1px solid #293951;border-radius:16px;padding:24px;background:#131d30}
+.case-label{font-size:21px;color:#77dfcf;margin-bottom:16px}
+.case-steps{display:grid;grid-template-columns:1fr 36px 1fr 36px 1fr;gap:12px;align-items:start}
+.case-step h3{font-size:27px}.case-step p{font-size:23px;line-height:1.75;margin:0}
+.case-steps .arrow{padding-top:60px;text-align:center}
+.case-benefit{margin:18px 0 0;padding-top:16px;border-top:1px solid #293951;font-size:23px;color:#edf2fa}
+.highlights .grid{gap:26px;margin-top:26px}.highlights .card{padding:26px}
+.highlights .card h3{font-size:26px}.highlights .card p{font-size:22px;line-height:1.7}
+.highlights .note{font-size:18px;margin-top:16px}
 </style></head><body class="page-ethics"><div class="slide">
 <header><a href="01-intro.html">ProposalCritic</a></header>
-<main class="ethics"><div class="eyebrow">核心伦理问题与已经落实的设计</div><h2>迎合、过度自信与责任模糊</h2>
-<div class="rule"><strong>迎合与过度自信</strong><p>质疑关联方案原文、影响与解决条件；不以挑错数量或赞同用户为目标。<br><span class="accent">区分“待验证”与“已解决”，保留测试证据缺口。</span></p></div>
-<div class="rule"><strong>解释与责任模糊</strong><p>问题保留稳定 ID、修改理由和未关闭状态；用户决定设计取舍。<br>交接文件同时保留实施任务与未验证事项。</p></div>
-<div class="rule"><strong>文件与操作边界</strong><p>本地读取限定工作目录；正文发给配置模型并明确提示。<br>保存须由用户触发，程序拒绝越界路径、覆盖已有文件和过期草稿。</p></div>
-<p class="note">伦理判断落实到流程与程序限制；系统辅助判断，不承诺取代领域审查。</p></main><div class="subtitle" aria-label="本页字幕">每个质疑都需要说明依据与影响，问题状态持续保留，关键取舍由用户确认。</div><footer><span></span><span>03 / 07</span></footer>
+<main class="ethics"><div class="eyebrow">伦理设计 / 已落实的措施与验证</div><h2>迎合、过度自信与责任模糊</h2>
+<table class="ethics-table"><colgroup><col style="width:21%"><col style="width:39%"><col style="width:40%"></colgroup>
+<thead><tr><th>伦理风险</th><th>已落实的应对措施</th><th>已观察到的结果</th></tr></thead><tbody>
+<tr><td>迎合与无依据判断</td><td>质疑需说明原文、影响和解决条件；<br>记录状态，不以挑错数量为目标。</td><td>第 2 轮确认并发设计后，P1 仍为<br>“待验证”，没有被当作测试通过。</td></tr>
+<tr><td>越过用户做决定</td><td>用户确认取舍；/plan 只生成草稿，<br>/save 才落盘。拒绝覆盖与过期草稿。</td><td>演示中由用户确认后保存 PLAN.md；<br>测试中未确认的网页保存被禁用，<br>已有文件与过期草稿被拒绝保存。</td></tr>
+<tr><td>隐私与文件越界</td><td>读取限定工作目录；拦截隐藏文件、<br>常见凭据文件和指向目录外的链接。</td><td>边界测试中，目录外路径、外链、<br>.env 与 config.json 均被拒绝读取。</td></tr></tbody></table>
+<p class="note">数据去向：读取的正文会发给配置的模型，界面明确提示；文件拦截不等于正文自动脱敏。<br>以上为现有案例与程序边界测试结果，尚未量化验证幻觉或迎合的降低幅度。</p></main><div class="subtitle" aria-label="本页字幕">把伦理要求落实为问题记录、人工确认和程序限制，并通过会话结果与边界测试检查。</div><footer><span></span><span>04 / 09</span></footer>
 </div><script>
 function fitSlide(){document.documentElement.style.setProperty('--slide-scale',Math.min(document.documentElement.clientWidth/1440,document.documentElement.clientHeight/1000,1));}
 fitSlide();window.addEventListener('resize',fitSlide);
-const pages=['01-intro.html','02-users.html','03-ethics.html','04-features.html','05-proposal.html','06-plan.html','07-closing.html'];document.addEventListener('keydown',e=>{let n=pages.indexOf(location.pathname.split('/').pop());if(e.key==='ArrowRight')location.href=pages[Math.min(n+1,pages.length-1)];if(e.key==='ArrowLeft')location.href=pages[Math.max(n-1,0)];});</script></body></html>
+const pages=["01-intro.html", "02-users.html", "02-value.html", "03-ethics.html", "04-features.html", "04-highlights.html", "05-proposal.html", "06-plan.html", "07-closing.html"];document.addEventListener('keydown',e=>{let n=pages.indexOf(location.pathname.split('/').pop());if(e.key==='ArrowRight')location.href=pages[Math.min(n+1,pages.length-1)];if(e.key==='ArrowLeft')location.href=pages[Math.max(n-1,0)];});</script></body></html>

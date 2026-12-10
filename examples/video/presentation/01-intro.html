@@ -42,6 +42,27 @@ main{margin-top:52px}
 .closing .card h3{font-size:29px}
 .closing .card p{font-size:24px;line-height:1.8}
 .closing .handoff{margin:36px auto 0;padding:24px 0;border-top:1px solid #293951;display:flex;align-items:center;justify-content:center;gap:44px;font-size:27px;color:#aebed4}
+.users .card{min-height:360px;padding:30px}
+.users .card p{font-size:23px;line-height:1.7}
+.users .card .consequence{border-top:1px solid #293951;padding-top:16px;font-size:21px;color:#77dfcf}
+.users .quote p{font-size:25px}
+.comparison,.ethics-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:23px;line-height:1.65}
+.comparison th,.ethics-table th{text-align:left;font-weight:500;color:#77dfcf;padding:16px 22px;background:#18273b}
+.comparison td,.ethics-table td{padding:24px 22px;vertical-align:top;border-bottom:1px solid #293951;background:#111a2c;color:#c4d0e2;overflow-wrap:anywhere}
+.comparison td:first-child,.ethics-table td:first-child{color:#edf2fa;font-weight:500}
+.value-callout{display:flex;gap:26px;align-items:center;margin-top:32px;border-left:3px solid #77dfcf;padding:18px 26px;background:#131d30}
+.value-callout strong{font-size:27px;white-space:nowrap}.value-callout p{font-size:24px;margin:0}
+.ethics-table{font-size:21px;line-height:1.7}.ethics-table td{padding:20px}
+.ethics .note{margin-top:20px;font-size:19px;line-height:1.7}
+.case-strip{border:1px solid #293951;border-radius:16px;padding:24px;background:#131d30}
+.case-label{font-size:21px;color:#77dfcf;margin-bottom:16px}
+.case-steps{display:grid;grid-template-columns:1fr 36px 1fr 36px 1fr;gap:12px;align-items:start}
+.case-step h3{font-size:27px}.case-step p{font-size:23px;line-height:1.75;margin:0}
+.case-steps .arrow{padding-top:60px;text-align:center}
+.case-benefit{margin:18px 0 0;padding-top:16px;border-top:1px solid #293951;font-size:23px;color:#edf2fa}
+.highlights .grid{gap:26px;margin-top:26px}.highlights .card{padding:26px}
+.highlights .card h3{font-size:26px}.highlights .card p{font-size:22px;line-height:1.7}
+.highlights .note{font-size:18px;margin-top:16px}
 </style></head><body class="page-intro"><div class="slide">
 <header><a href="01-intro.html">ProposalCritic</a></header>
 <main class="intro"><h1>ProposalCritic</h1><div class="lead">用于<span class="accent">负责任方案决策</span>的审议 Agent</div>
@@ -62,8 +83,8 @@ main{margin-top:52px}
 <text x="475" y="103" font-size="22" fill="#aebed4">证据与假设 / 逻辑与一致性</text>
 <text x="475" y="139" font-size="22" fill="#aebed4">遗漏场景 / 可行性 / 伦理影响</text>
 <text x="670" y="241" font-size="23" fill="#77dfcf">根据补充和修改，再次审查</text>
-</g></svg></main><footer><span></span><span>01 / 07</span></footer>
+</g></svg></main><footer><span></span><span>01 / 09</span></footer>
 </div><script>
 function fitSlide(){document.documentElement.style.setProperty('--slide-scale',Math.min(document.documentElement.clientWidth/1440,document.documentElement.clientHeight/1000,1));}
 fitSlide();window.addEventListener('resize',fitSlide);
-const pages=['01-intro.html','02-users.html','03-ethics.html','04-features.html','05-proposal.html','06-plan.html','07-closing.html'];document.addEventListener('keydown',e=>{let n=pages.indexOf(location.pathname.split('/').pop());if(e.key==='ArrowRight')location.href=pages[Math.min(n+1,pages.length-1)];if(e.key==='ArrowLeft')location.href=pages[Math.max(n-1,0)];});</script></body></html>
+const pages=["01-intro.html", "02-users.html", "02-value.html", "03-ethics.html", "04-features.html", "04-highlights.html", "05-proposal.html", "06-plan.html", "07-closing.html"];document.addEventListener('keydown',e=>{let n=pages.indexOf(location.pathname.split('/').pop());if(e.key==='ArrowRight')location.href=pages[Math.min(n+1,pages.length-1)];if(e.key==='ArrowLeft')location.href=pages[Math.max(n-1,0)];});</script></body></html>

@@ -1,9 +1,13 @@
 """Build local HTML release slides and a viewer of the actual proposal/PLAN files."""
 from html import escape
+import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'examples/video/presentation'
+PAGES = ['01-intro.html', '02-users.html', '02-value.html', '03-ethics.html',
+         '04-features.html', '04-highlights.html', '05-proposal.html',
+         '06-plan.html', '07-closing.html']
 STYLE = '''
 *{box-sizing:border-box}html,body{margin:0;width:1440px;min-height:1000px;background:#0b1020;color:#edf2fa;font-family:"Noto Sans CJK SC",sans-serif}
 body{padding:58px 78px}header{display:flex;justify-content:space-between;color:#8394b3;font-size:16px;letter-spacing:1px}header a{color:inherit;text-decoration:none}
@@ -50,15 +54,37 @@ main{margin-top:52px}
 .closing .card h3{font-size:29px}
 .closing .card p{font-size:24px;line-height:1.8}
 .closing .handoff{margin:36px auto 0;padding:24px 0;border-top:1px solid #293951;display:flex;align-items:center;justify-content:center;gap:44px;font-size:27px;color:#aebed4}
+.users .card{min-height:360px;padding:30px}
+.users .card p{font-size:23px;line-height:1.7}
+.users .card .consequence{border-top:1px solid #293951;padding-top:16px;font-size:21px;color:#77dfcf}
+.users .quote p{font-size:25px}
+.comparison,.ethics-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:23px;line-height:1.65}
+.comparison th,.ethics-table th{text-align:left;font-weight:500;color:#77dfcf;padding:16px 22px;background:#18273b}
+.comparison td,.ethics-table td{padding:24px 22px;vertical-align:top;border-bottom:1px solid #293951;background:#111a2c;color:#c4d0e2;overflow-wrap:anywhere}
+.comparison td:first-child,.ethics-table td:first-child{color:#edf2fa;font-weight:500}
+.value-callout{display:flex;gap:26px;align-items:center;margin-top:32px;border-left:3px solid #77dfcf;padding:18px 26px;background:#131d30}
+.value-callout strong{font-size:27px;white-space:nowrap}.value-callout p{font-size:24px;margin:0}
+.ethics-table{font-size:21px;line-height:1.7}.ethics-table td{padding:20px}
+.ethics .note{margin-top:20px;font-size:19px;line-height:1.7}
+.case-strip{border:1px solid #293951;border-radius:16px;padding:24px;background:#131d30}
+.case-label{font-size:21px;color:#77dfcf;margin-bottom:16px}
+.case-steps{display:grid;grid-template-columns:1fr 36px 1fr 36px 1fr;gap:12px;align-items:start}
+.case-step h3{font-size:27px}.case-step p{font-size:23px;line-height:1.75;margin:0}
+.case-steps .arrow{padding-top:60px;text-align:center}
+.case-benefit{margin:18px 0 0;padding-top:16px;border-top:1px solid #293951;font-size:23px;color:#edf2fa}
+.highlights .grid{gap:26px;margin-top:26px}.highlights .card{padding:26px}
+.highlights .card h3{font-size:26px}.highlights .card p{font-size:22px;line-height:1.7}
+.highlights .note{font-size:18px;margin-top:16px}
 '''
 
 SUBTITLES = {
-    '03-ethics.html': '每个质疑都需要说明依据与影响，问题状态持续保留，关键取舍由用户确认。',
+    '03-ethics.html': '把伦理要求落实为问题记录、人工确认和程序限制，并通过会话结果与边界测试检查。',
     '05-proposal.html': '接下来，以一份构造的共享设备预约方案为例，展示读取本地文件后的多轮讨论。',
 }
 
 
-def page(name, number, body, label='项目发布'):
+def page(name, body, label='项目发布'):
+    number = f'{PAGES.index(name) + 1:02} / {len(PAGES):02}'
     subtitle = (f'<div class="subtitle" aria-label="本页字幕">{escape(SUBTITLES[name])}</div>'
                 if name in SUBTITLES else '')
     page_class = name.split('-', 1)[1].removesuffix('.html')
@@ -68,13 +94,13 @@ def page(name, number, body, label='项目发布'):
 </div><script>
 function fitSlide(){{document.documentElement.style.setProperty('--slide-scale',Math.min(document.documentElement.clientWidth/1440,document.documentElement.clientHeight/1000,1));}}
 fitSlide();window.addEventListener('resize',fitSlide);
-const pages=['01-intro.html','02-users.html','03-ethics.html','04-features.html','05-proposal.html','06-plan.html','07-closing.html'];document.addEventListener('keydown',e=>{{let n=pages.indexOf(location.pathname.split('/').pop());if(e.key==='ArrowRight')location.href=pages[Math.min(n+1,pages.length-1)];if(e.key==='ArrowLeft')location.href=pages[Math.max(n-1,0)];}});</script></body></html>'''
+const pages={json.dumps(PAGES)};document.addEventListener('keydown',e=>{{let n=pages.indexOf(location.pathname.split('/').pop());if(e.key==='ArrowRight')location.href=pages[Math.min(n+1,pages.length-1)];if(e.key==='ArrowLeft')location.href=pages[Math.max(n-1,0)];}});</script></body></html>'''
     (OUT/name).write_text(html.replace('·', ' '), encoding='utf-8')
 
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    page('01-intro.html','01 / 07','''<h1>ProposalCritic</h1><div class="lead">用于<span class="accent">负责任方案决策</span>的审议 Agent</div>
+    page('01-intro.html','''<h1>ProposalCritic</h1><div class="lead">用于<span class="accent">负责任方案决策</span>的审议 Agent</div>
 <p class="intro-copy">从一个研究方向或一份本地设计方案出发，<br>持续审查证据、逻辑、遗漏与风险，在讨论中逐步完善方案。</p>
 <svg class="intro-loop" viewBox="0 0 1284 310" role="img" aria-label="提出方案，审查与追问，用户讨论与修订；修订后返回审查，用户确认后输出 PLAN.md">
 <defs><marker id="loop-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="#77dfcf"/></marker></defs>
@@ -93,17 +119,26 @@ def main():
 <text x="475" y="139" font-size="22" fill="#aebed4">遗漏场景 / 可行性 / 伦理影响</text>
 <text x="670" y="241" font-size="23" fill="#77dfcf">根据补充和修改，再次审查</text>
 </g></svg>''')
-    page('02-users.html','02 / 07','''<div class="eyebrow">目标用户与实际需求</div><h2>面向三类方案制定者</h2><div class="thirds">
-<div class="card"><div class="number">01</div><h3>项目团队</h3><p>方案能否落地？<br>谁会受错误设计影响？<br>如何明确验收与责任？</p></div>
-<div class="card"><div class="number">02</div><h3>研究者与学生</h3><p>方向太模糊怎么办？<br>哪些主张有文献支持？<br>哪些仍需要实验？</p></div>
-<div class="card"><div class="number">03</div><h3>开发者与维护者</h3><p>设计有没有关键遗漏？<br>修改后还剩什么风险？<br>如何交接给执行者？</p></div></div>
-<div class="quote"><p>AI 可能产生幻觉，也可能过度肯定用户的设想。<br>仅凭单次对话讨论方案，容易把缺乏依据的建议当作可靠结论。</p></div>''')
-    page('03-ethics.html','03 / 07','''<div class="eyebrow">核心伦理问题与已经落实的设计</div><h2>迎合、过度自信与责任模糊</h2>
-<div class="rule"><strong>迎合与过度自信</strong><p>质疑关联方案原文、影响与解决条件；不以挑错数量或赞同用户为目标。<br><span class="accent">区分“待验证”与“已解决”，保留测试证据缺口。</span></p></div>
-<div class="rule"><strong>解释与责任模糊</strong><p>问题保留稳定 ID、修改理由和未关闭状态；用户决定设计取舍。<br>交接文件同时保留实施任务与未验证事项。</p></div>
-<div class="rule"><strong>文件与操作边界</strong><p>本地读取限定工作目录；正文发给配置模型并明确提示。<br>保存须由用户触发，程序拒绝越界路径、覆盖已有文件和过期草稿。</p></div>
-<p class="note">伦理判断落实到流程与程序限制；系统辅助判断，不承诺取代领域审查。</p>''')
-    page('04-features.html','04 / 07','''<div class="eyebrow">功能与工作流程</div><h2>已实现的核心功能</h2>
+    page('02-users.html','''<div class="eyebrow">项目价值 / 目标用户与实际需求</div><h2>方案缺口，往往到实施时才暴露</h2><div class="thirds">
+<div class="card"><div class="number">01</div><h3>项目团队</h3><p>功能写清了，却遗漏异常场景、受影响用户与验收条件。</p><p class="consequence">可能导致返工，或让用户承担错误设计的后果。</p></div>
+<div class="card"><div class="number">02</div><h3>研究者与学生</h3><p>有研究方向，却难以区分合理假设、文献依据与未经验证的主张。</p><p class="consequence">可能在缺乏依据的方向上投入实验与时间。</p></div>
+<div class="card"><div class="number">03</div><h3>开发者与维护者</h3><p>设计多次修改后，原有风险是否解决、还需验证什么并不清楚。</p><p class="consequence">交接时容易遗漏约束，重复讨论或带入旧问题。</p></div></div>
+<div class="quote"><p>AI 可能产生幻觉，也可能过度肯定用户的设想。<br>在投入开发或实验前，需要把“看起来合理”进一步落实为有依据、可验证的选择。</p></div>''')
+    page('02-value.html','''<div class="eyebrow">项目价值 / 现有不足与实际帮助</div><h2>把一次建议，推进为可追踪的决策</h2>
+<table class="comparison"><colgroup><col style="width:21%"><col style="width:38%"><col style="width:41%"></colgroup>
+<thead><tr><th>常见做法</th><th>容易留下的缺口</th><th>ProposalCritic 提供的帮助</th></tr></thead><tbody>
+<tr><td>向 AI 一次性征求意见</td><td>回答流畅，但依据不足与过度肯定<br>可能不容易被识别。</td><td>围绕原文追问证据、逻辑与遗漏，<br>给出影响和可观察的解决条件。</td></tr>
+<tr><td>照着固定清单自查</td><td>能覆盖常见问题，但未必能发现<br>具体修订引出的新冲突。</td><td>根据用户的最新修改再次审查，<br>保留问题 ID、状态与变化理由。</td></tr>
+<tr><td>手工翻聊天记录交接</td><td>设计选择、待办和未验证主张<br>混在一起，需要重新整理。</td><td>确认后导出 PLAN.md，将设计、<br>实施任务、验收条件一起交接。</td></tr></tbody></table>
+<div class="value-callout"><strong>本例的实际帮助</strong><p>从“先查后写”的预约方案，推进到明确并发约束、<br>维护确认范围与验收任务的实施方案。</p></div>''')
+    page('03-ethics.html','''<div class="eyebrow">伦理设计 / 已落实的措施与验证</div><h2>迎合、过度自信与责任模糊</h2>
+<table class="ethics-table"><colgroup><col style="width:21%"><col style="width:39%"><col style="width:40%"></colgroup>
+<thead><tr><th>伦理风险</th><th>已落实的应对措施</th><th>已观察到的结果</th></tr></thead><tbody>
+<tr><td>迎合与无依据判断</td><td>质疑需说明原文、影响和解决条件；<br>记录状态，不以挑错数量为目标。</td><td>第 2 轮确认并发设计后，P1 仍为<br>“待验证”，没有被当作测试通过。</td></tr>
+<tr><td>越过用户做决定</td><td>用户确认取舍；/plan 只生成草稿，<br>/save 才落盘。拒绝覆盖与过期草稿。</td><td>演示中由用户确认后保存 PLAN.md；<br>测试中未确认的网页保存被禁用，<br>已有文件与过期草稿被拒绝保存。</td></tr>
+<tr><td>隐私与文件越界</td><td>读取限定工作目录；拦截隐藏文件、<br>常见凭据文件和指向目录外的链接。</td><td>边界测试中，目录外路径、外链、<br>.env 与 config.json 均被拒绝读取。</td></tr></tbody></table>
+<p class="note">数据去向：读取的正文会发给配置的模型，界面明确提示；文件拦截不等于正文自动脱敏。<br>以上为现有案例与程序边界测试结果，尚未量化验证幻觉或迎合的降低幅度。</p>''')
+    page('04-features.html','''<div class="eyebrow">功能与工作流程</div><h2>已实现的核心功能</h2>
 <svg class="agent-flow" viewBox="0 0 1284 280" role="img" aria-label="输入想法或本地方案，判断清晰度；模糊方向检索文献，具体方案审查证据、逻辑、遗漏与风险；提出问题后由用户补充，循环更新方案，确认后生成并保存 PLAN.md">
 <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#77dfcf"/></marker></defs>
 <g fill="none" stroke="#77dfcf" stroke-width="2" marker-end="url(#arrow)">
@@ -132,18 +167,27 @@ def main():
 <div class="card"><h3>文献辅助探索</h3><p>检索相关文献，形成候选问题与验证思路。</p></div>
 <div class="card"><h3>持续多轮讨论</h3><p>保留问题状态，终端与 /web 接续同一会话。</p></div>
 <div class="card"><h3>方案确认与交接</h3><p>/plan 生成草稿，用户通过 /save 确认保存。</p></div></div>''')
+    page('04-highlights.html','''<div class="eyebrow">项目亮点 / 用同一示例观察改进过程</div><h2>修订之后，继续追问新出现的风险</h2>
+<div class="case-strip"><div class="case-label">共享设备预约方案的实际讨论记录</div><div class="case-steps">
+<div class="case-step"><h3>发现并发漏洞</h3><p>第 1 轮：指出“先查后写”<br>不能保证预约不冲突，<br>请用户选择约束机制。</p></div>
+<span class="arrow">→</span><div class="case-step"><h3>追踪修订影响</h3><p>第 2、3 轮：继续发现<br>维护跨表冲突，以及<br>确认列表可能已经过期。</p></div>
+<span class="arrow">→</span><div class="case-step"><h3>明确设计与验收</h3><p>最终确认：列表变化时<br>重新确认，不扩大取消范围；<br>把并发验证任务写入方案。</p></div></div>
+<p class="case-benefit">对用户的帮助：既补足技术条件，也明确学生预约何时会受影响、由谁确认。</p></div>
+<div class="grid"><div class="card"><h3>跨轮次、跨界面保留问题</h3><p>演示中从终端切换到 /web 后继续讨论，<br>返回终端仍保留更新记录，无需重述背景。</p></div>
+<div class="card"><h3>将讨论转成可交接的结果</h3><p>五轮后实际保存 PLAN.md，保留 P1–P7<br>及其验收条件，让执行者知道还要验证什么。</p></div></div>
+<p class="note">示例输入为构造场景，回复来自实际 API 调用；展示的是设计改进与交接结果，预约系统尚未实现或验收。</p>''')
     proposal=(ROOT/'examples/video/workspace/proposal.md').read_text()
-    page('05-proposal.html','05 / 07',f'''<div class="dochead"><h2 style="font-size:43px;margin:0">示例：共享设备预约</h2><span class="path">proposal.md</span></div><p class="note">用户输入原始方案设计，与 Agent 进行讨论</p><div class="document">{escape(proposal)}</div>''','典型场景 构造方案')
+    page('05-proposal.html',f'''<div class="dochead"><h2 style="font-size:43px;margin:0">示例：共享设备预约</h2><span class="path">proposal.md</span></div><p class="note">用户输入原始方案设计，与 Agent 进行讨论</p><div class="document">{escape(proposal)}</div>''','典型场景 构造方案')
     plan_file=ROOT/'examples/video/workspace/PLAN.md'
     if plan_file.exists():
         plan=plan_file.read_text()
-        page('06-plan.html','06 / 07',f'''<div class="dochead"><h2 style="font-size:43px;margin:0">已保存的实施方案</h2><span class="path">PLAN.md</span></div>
+        page('06-plan.html',f'''<div class="dochead"><h2 style="font-size:43px;margin:0">已保存的实施方案</h2><span class="path">PLAN.md</span></div>
 <div class="plan-grid"><div><div class="tag">用户确认保存</div><div class="handoff-list">
 <div class="handoff-item"><strong>已确认的设计</strong><p>讨论后的选择与约束</p></div>
 <div class="handoff-item"><strong>实施与验收</strong><p>具体任务和完成条件</p></div>
 <div class="handoff-item"><strong>影响与未决问题</strong><p>责任分工和证据缺口</p></div>
 </div><div class="quote"><p style="font-size:25px">交给开发 Agent，<br>或交由用户审核。</p></div></div><pre class="plan-view">{escape(plan)}</pre></div>''','交接产物')
-    page('07-closing.html','07 / 07','''<div class="eyebrow">项目发布总结</div><h1>ProposalCritic</h1><div class="lead">用于<span class="accent">负责任方案决策</span>的审议 Agent</div>
+    page('07-closing.html','''<div class="eyebrow">项目发布总结</div><h1>ProposalCritic</h1><div class="lead">用于<span class="accent">负责任方案决策</span>的审议 Agent</div>
 <div class="thirds">
 <div class="card"><h3>审查方案</h3><p>核对证据与逻辑，<br>发现遗漏场景与风险。</p></div>
 <div class="card"><h3>共同完善</h3><p>在多轮讨论中修订，<br>由用户确认关键取舍。</p></div>
